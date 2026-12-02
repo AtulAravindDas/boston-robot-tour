@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bruin's Freedom Trail · a tiny playable Boston</title>
+<title>Bruin's Boston · a tiny playable Boston adventure</title>
 <meta name="description" content="Play your way along Boston's Freedom Trail with Bruin, a jet-hovering little robot. Bump landmarks, find hidden collectibles and discover real history.">
 <meta name="theme-color" content="#9FD3EA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,11 +91,11 @@ kbd{display:inline-block;min-width:1.6em;padding:0 .35em;border:2px solid var(--
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="Bruin's Freedom Trail and Greater Boston game world. Use arrow keys or WASD to move and Space to jet-hover. Open the journal for all facts in text form." role="img"></canvas>
+<canvas id="game" aria-label="Bruin's Boston: Freedom Trail and Greater Boston game world. Use arrow keys or WASD to move and Space to jet-hover. Open the journal for all facts in text form." role="img"></canvas>
 
 <div class="hud">
   <div class="hud-left">
-    <div class="chip title" id="zTitle">Bruin's Freedom Trail</div>
+    <div class="chip title" id="zTitle">Bruin's Boston</div>
     <div class="counters">
       <div class="chip count" id="cFinds" title="Collectibles found"><span aria-hidden="true">✨</span><span id="nFinds">0/23</span></div>
       <div class="chip count" id="cMarks" title="Landmarks discovered"><span class="dots" id="dots" aria-hidden="true"></span><span id="nMarks" class="sr-only"></span></div>
@@ -1203,7 +1203,7 @@ function travelTo(zid,areaId){if(!ZONES[zid]||travelling)return;travelling=true;
   setTimeout(function(){setZone(zid);var sp=areaId&&SPAWN[areaId]?SPAWN[areaId]:z.arrive;R.x=sp[0];R.y=sp[1];R.z=groundAt(sp[0],sp[1],400);R.vx=R.vy=R.vz=0;R.on=true;R.safe=[R.x,R.y];curArea=null;portalLock=true;curPortal=null;
     camX=isoX(R.x,R.y);camY=isoY(R.x,R.y,R.z*.5)-30;ST.zone=zid;if(areaId){ST.last=areaId;}save();zoneTitle();
     setTimeout(function(){f.classList.remove("on");paused=false;travelling=false;if(!same)toast(z.name,z.sub);},REDUCE?60:380);},REDUCE?120:820);}
-function zoneTitle(){$("zTitle").textContent=ZONE==="trail"?"Bruin's Freedom Trail":"Bruin · "+ZMAP[ZONE].name;}
+function zoneTitle(){$("zTitle").textContent=ZONE==="trail"?"Bruin's Boston · Freedom Trail":"Bruin · "+ZMAP[ZONE].name;}
 // ---------- the real map (Leaflet + OpenStreetMap tiles, loaded only when opened) ----------
 var mapOpen=false,LMAP=null,leafState="idle",leafCbs=[],MARKS=[],tileOK=0,tileBad=0;
 var LEAF={css:"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",cssI:"sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",js:"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",jsI:"sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="};
