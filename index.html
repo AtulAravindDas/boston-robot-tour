@@ -3,651 +3,841 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Beanie's Freedom Trail Quest · An illustrated Boston walking tour</title>
-<meta name="description" content="An interactive, illustrated walk along Boston's Freedom Trail, guided by Beanie the Beantown robot. Seven stops, badges, trivia and bonus side quests.">
-<meta name="theme-color" content="#FFF4E0">
+<title>Bruin's Freedom Trail · a tiny playable Boston</title>
+<meta name="description" content="Play your way along Boston's Freedom Trail with Bruin, a jet-hovering little robot. Bump landmarks, find hidden collectibles and discover real history.">
+<meta name="theme-color" content="#9FD3EA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#FFF4E0; --paper:#FFFBF3; --ink:#1F2340; --ink2:#454A6B;
-  --brick:#B23A48; --brick-d:#8E2533; --teal:#136F6A;
-  --gold:#E9B44C; --line:#E7D6B8; --shadow:0 6px 20px rgba(31,35,64,.12);
-  --head:"Fredoka","Trebuchet MS","Avenir Next",system-ui,sans-serif;
-  --body:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-}
+:root{--ink:#1F2340;--ink2:#454A6B;--paper:#FFFBF3;--cream:#FFF4E0;--brick:#B23A48;--brick-d:#8E2533;--teal:#136F6A;--gold:#E9B44C;--line:#E7D6B8;
+--head:"Fredoka","Trebuchet MS","Avenir Next",system-ui,sans-serif;--body:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#9FD3EA;color:var(--ink);font-family:var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{touch-action:none;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit}
-a{color:var(--teal);font-weight:700}
-a:hover{color:var(--brick-d)}
-:focus-visible{outline:3px solid #2F5BEA;outline-offset:2px;border-radius:8px}
-.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.app{display:grid;height:100vh;height:100dvh;grid-template-rows:auto minmax(240px,44dvh) 1fr;grid-template-areas:"top" "map" "panel";grid-template-columns:minmax(0,1fr);width:100%;max-width:100vw;overflow:hidden}
-.top,.map-wrap,.panel,.shelf,.top-row{min-width:0}
-.top{grid-area:top;background:var(--paper);border-bottom:2px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px;z-index:2}
-.top-row{display:flex;align-items:center;gap:10px}
-.brand{font-family:var(--head);font-weight:700;font-size:1.15rem;line-height:1.1;margin:0;flex:1;min-width:0}
-.brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--body);font-weight:700;font-size:.78rem;color:var(--ink2);letter-spacing:.02em}
-.progress{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.9rem;white-space:nowrap}
-.bar{width:64px;height:10px;border-radius:99px;background:#EADBC0;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brick),var(--gold));border-radius:99px;transition:width .5s}
-.icon-btn{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-weight:800;font-size:.85rem}
-.icon-btn:hover{border-color:var(--brick)}
-@media (max-width:430px){.hide-xs{display:none}.brand{font-size:1.05rem}}
-.shelf{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.shelf::-webkit-scrollbar{display:none}
-.shelf-label{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin-right:2px;white-space:nowrap}
-.slot{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:#F1E4CC;border:2px dashed #B9A27A;display:grid;place-items:center}
-.slot svg{width:22px;height:22px;opacity:0;transition:opacity .3s}
-.slot.got{background:#fff;border:2px solid var(--gold)}
-.slot.got svg{opacity:1}
-.slot.bonus{border-radius:9px}
-.slot.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
-.shelf-sep{width:2px;height:22px;background:var(--line);margin:0 4px;flex:0 0 auto}
-@keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
-.map-wrap{grid-area:map;position:relative;background:#F6E7C9;overflow:hidden}
-#map{width:100%;height:100%;display:block;touch-action:manipulation}
-.panel{grid-area:panel;overflow-y:auto;overflow-x:hidden;background:var(--bg);padding:12px 14px 28px;-webkit-overflow-scrolling:touch}
-.panel-inner{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-@media (min-width:900px){
-  .app{grid-template-columns:minmax(0,1fr) minmax(400px,480px);grid-template-rows:auto 1fr;grid-template-areas:"top top" "map panel"}
-  .top{flex-direction:row;align-items:center;padding:10px 18px;gap:18px}
-  .top-row{flex:1}
-  .brand{font-size:1.4rem}
-  .slot{width:36px;height:36px}
-  .slot svg{width:28px;height:28px}
-  .panel{border-left:2px solid var(--line);padding:18px 20px 32px}
-}
-.trail-base{fill:none;stroke:#7A2230;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;opacity:.35}
-.trail{fill:none;stroke:var(--brick);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-.trail-bricks{fill:none;stroke:#F3C7A6;stroke-width:2;stroke-dasharray:10 8;stroke-linecap:round;opacity:.9}
-.trail-done{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-dasharray:4 9}
-.bonus-path{fill:none;stroke:#3F7F5A;stroke-width:4;stroke-dasharray:3 10;stroke-linecap:round;opacity:.7}
-.marker{cursor:pointer}
-.marker .hit{fill:transparent}
-.marker .disc{fill:#fff;stroke:var(--ink);stroke-width:3}
-.marker text{font-family:var(--head);font-weight:700;font-size:20px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.marker.visited .disc{fill:var(--gold)}
-.marker.locked{cursor:not-allowed}
-.marker.locked .disc{fill:#EFE6D6;stroke:#8D8470}
-.marker.locked text{fill:#5D5747}
-.marker .ring{fill:none;stroke:var(--brick);stroke-width:4;opacity:0;transform-box:fill-box;transform-origin:center}
-.marker.current .ring{opacity:1;animation:ring 1.6s ease-out infinite}
-.marker.bonusm .disc{fill:#E5F4DA;stroke:#2F6B45}
-.marker.bonusm.visited .disc{fill:#9CCB7A}
-.marker:focus{outline:none}
-.marker:focus-visible .disc{stroke:#2F5BEA;stroke-width:5}
-@keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.6);opacity:0}}
-.map-label{font-family:var(--head);font-weight:600;font-size:17px;fill:var(--ink);paint-order:stroke;stroke:#FFF6E6;stroke-width:5px;stroke-linejoin:round;pointer-events:none}
-.map-label.water{fill:#22597A;stroke:none;font-style:italic;font-size:18px;letter-spacing:.08em}
-@media (max-width:899px){.map-label.opt{display:none}}
-.map-hint{position:absolute;left:8px;top:8px;background:rgba(255,251,243,.92);border:1.5px solid var(--line);border-radius:10px;padding:3px 8px;font-size:.75rem;font-weight:700;color:var(--ink2);pointer-events:none}
-.bot .bob{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-.bot .eye{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}
-.bot .bulb{animation:glow 1.8s ease-in-out infinite}
-.bot .arm-r{transform-box:fill-box;transform-origin:10% 10%}
-.bot.wave .arm-r{animation:wave 1.1s ease-in-out 2}
-.bot .mouth{transform-box:fill-box;transform-origin:center}
-.bot.talk .mouth{animation:talk .22s steps(2) infinite}
-.bot.happy .bob{animation:joy .5s ease-in-out 3}
-.bot.oops .bob{animation:oops .18s linear 5}
-.bot.walking .bob{animation:none}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes glow{0%,100%{opacity:1}50%{opacity:.55}}
-@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-35deg)}}
-@keyframes talk{0%{transform:scaleY(1)}100%{transform:scaleY(.35)}}
-@keyframes joy{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(-8deg)}}
-@keyframes oops{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px) rotate(-4deg)}75%{transform:translateX(4px) rotate(4deg)}}
-.speech{display:flex;gap:10px;align-items:flex-end}
-.avatar{flex:0 0 60px;height:76px}
-.avatar svg{width:60px;height:76px;overflow:visible}
-.bubble{position:relative;flex:1;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 14px 22px;min-height:84px;cursor:pointer;box-shadow:var(--shadow);font-size:1.02rem;font-weight:600}
-.bubble:before{content:"";position:absolute;left:-13px;bottom:16px;border:10px solid transparent;border-right:13px solid var(--ink);border-left:0}
-.bubble:after{content:"";position:absolute;left:-8px;bottom:18px;border:8px solid transparent;border-right:10px solid #fff;border-left:0}
-.bubble .who{font-family:var(--head);font-weight:700;color:var(--brick-d);font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:2px}
-.bubble .skip{position:absolute;right:12px;bottom:4px;font-size:.72rem;color:var(--ink2);font-weight:700}
-.bubble:not(.typing) .skip{visibility:hidden}
-.bubble.typing #sayText:after{content:"▍";color:var(--brick)}
-.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
-.card h2{font-family:var(--head);font-weight:700;font-size:1.35rem;line-height:1.15;margin:2px 0 8px}
-.kicker{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brick-d)}
-.badge-earned{display:flex;align-items:center;gap:10px;background:#FFF1CF;border:2px solid var(--gold);border-radius:14px;padding:6px 10px;margin:4px 0 10px;font-weight:800;font-size:.9rem}
-.badge-earned svg{width:40px;height:40px;flex:0 0 40px}
-.facts{margin:0 0 10px;padding-left:1.2em}
-.facts li{margin:5px 0}
-.meta{display:flex;flex-direction:column;gap:8px;margin:10px 0 6px}
-.chip{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:.93rem}
-.chip .em{flex:0 0 auto;font-size:1.1rem;line-height:1.3}
-.est{font-size:.78rem;color:var(--ink2);font-weight:700}
-.learn{display:inline-flex;align-items:center;gap:4px;min-height:44px}
-.btn{min-height:52px;border-radius:16px;border:3px solid var(--ink);background:#fff;font-family:var(--head);font-weight:700;font-size:1.05rem;padding:8px 14px;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+a{color:var(--teal);font-weight:800}
+:focus-visible{outline:3px solid #2F5BEA;outline-offset:2px}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
+#game.pointing{cursor:pointer}
+.hud{position:fixed;top:calc(8px + var(--st));left:calc(8px + var(--sl));right:calc(8px + var(--sr));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
+.hud>*{pointer-events:auto}
+.hud-left{display:flex;flex-direction:column;gap:6px;min-width:0}
+.chip{background:rgba(255,251,243,.95);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink)}
+.title{font-family:var(--head);font-weight:700;font-size:1rem;padding:3px 10px;white-space:nowrap}
+.counters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.count{display:flex;align-items:center;gap:6px;padding:3px 10px;font-weight:800;font-size:.9rem;border-radius:99px}
+.count.bump{animation:bump .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes bump{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.dots{display:flex;gap:4px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:#E6D9BF;border:2px solid var(--ink)}
+.dot.on{background:var(--gold)}
+.dot.b{border-radius:3px}.dot.b.on{background:#7DBE5B}
+.sep{width:2px;height:12px;background:var(--ink);opacity:.3;margin:0 2px}
+.hud-right{display:flex;gap:6px}
+.hbtn{width:46px;height:46px;border-radius:14px;border:2px solid var(--ink);background:var(--paper);box-shadow:0 3px 0 var(--ink);font-size:1.2rem;cursor:pointer;display:grid;place-items:center;padding:0}
+.hbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.hbtn[aria-pressed="true"]{background:#FFE7A8}
+.toast{position:fixed;left:50%;top:calc(96px + var(--st));transform:translate(-50%,-12px);opacity:0;z-index:6;pointer-events:none;font-family:var(--head);font-weight:700;font-size:1.05rem;padding:6px 16px;white-space:nowrap;transition:opacity .25s,transform .25s;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast small{display:block;font-family:var(--body);font-weight:800;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brick-d);text-align:center}
+.fact{position:fixed;left:50%;top:calc(96px + var(--st));width:min(94vw,430px);transform:translate(-50%,-16px) scale(.96);opacity:0;pointer-events:none;z-index:7;background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink),0 14px 30px rgba(31,35,64,.25);padding:12px 44px 12px 14px;transition:opacity .22s,transform .3s cubic-bezier(.3,1.5,.5,1);max-height:46vh;overflow-y:auto}
+.fact.show{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+.fact .k{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brick-d)}
+.fact h2{font-family:var(--head);font-size:1.2rem;line-height:1.15;margin:2px 0 6px}
+.fact p{margin:0 0 6px;font-size:.97rem;line-height:1.45}
+.fact .src{font-size:.85rem}
+.fact .note{font-size:.78rem;color:var(--ink2);font-weight:700}
+.fact .x{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:800}
+@media (min-width:900px){.fact{left:auto;right:calc(14px + var(--sr));top:calc(78px + var(--st));transform:translateX(20px);width:390px}.fact.show{transform:none}.toast{top:calc(14px + var(--st))}}
+#stick{position:fixed;left:calc(14px + var(--sl));bottom:calc(16px + var(--sb));width:136px;height:136px;border-radius:50%;background:rgba(255,251,243,.5);border:3px solid rgba(31,35,64,.6);z-index:5;display:none;touch-action:none}
+#stick:before{content:"";position:absolute;inset:22px;border-radius:50%;border:2px dashed rgba(31,35,64,.35)}
+#knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);pointer-events:none}
+#hoverBtn{position:fixed;right:calc(16px + var(--sr));bottom:calc(22px + var(--sb));width:108px;height:108px;border-radius:50%;background:var(--brick);color:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-family:var(--head);font-weight:700;font-size:1.05rem;line-height:1.05;display:none;place-items:center;z-index:5;touch-action:none;padding:0}
+#hoverBtn.on{transform:translateY(3px);box-shadow:0 2px 0 var(--ink);background:#C9505D}
+#hoverBtn svg{width:34px;height:34px;display:block;margin:0 auto 2px}
+body.touch #stick{display:block}body.touch #hoverBtn{display:grid}
+.hint{position:fixed;left:50%;bottom:calc(12px + var(--sb));transform:translateX(-50%);z-index:4;font-weight:800;font-size:.85rem;padding:5px 14px;border-radius:99px;white-space:nowrap;pointer-events:none}
+body.touch .hint{display:none}
+kbd{display:inline-block;min-width:1.6em;padding:0 .35em;border:2px solid var(--ink);border-bottom-width:3px;border-radius:6px;background:#fff;font-family:var(--body);font-weight:800;font-size:.82em;text-align:center}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;padding:calc(16px + var(--st)) 16px calc(16px + var(--sb));overflow-y:auto;background:rgba(255,244,224,.97);touch-action:pan-y}
+.overlay[hidden]{display:none}
+.ov{margin:auto;width:100%;max-width:540px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ov h1{font-family:var(--head);font-size:clamp(1.9rem,8vw,2.7rem);line-height:1.04;margin:0}
+.ov h1 span{color:var(--brick)}
+.ov p{margin:0;font-size:1.02rem;line-height:1.45}
+.ov canvas{width:150px;height:170px}
+.ctrls{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:.93rem;width:100%;max-width:420px}
+.ctrls b{font-family:var(--head)}
+.btn{min-height:52px;border-radius:16px;border:3px solid var(--ink);background:#fff;font-family:var(--head);font-weight:700;font-size:1.08rem;padding:8px 18px;cursor:pointer;box-shadow:0 4px 0 var(--ink);width:100%;max-width:340px}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .btn.primary{background:var(--brick);color:#fff}
 .btn.green{background:#2F6B45;color:#fff}
-.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
-.nav .btn{width:100%}
-.trivia{background:#EAF6F4;border:2px solid #A8D8D2;border-radius:18px;padding:12px 14px}
-.trivia h3{font-family:var(--head);font-size:1.08rem;margin:0 0 8px}
-.trivia .q{font-weight:700;margin:0 0 10px}
-.opts{display:grid;gap:8px}
-.opt{min-height:48px;text-align:left;border-radius:14px;border:2px solid #7FBFB7;background:#fff;padding:8px 12px;font-weight:700;cursor:pointer}
-.opt:hover:not(:disabled){border-color:var(--teal)}
-.opt.right{background:#D9F2DF;border-color:#2F7D45}
-.opt.wrong{background:#FBE0E3;border-color:var(--brick)}
-.opt:disabled{cursor:default;color:var(--ink)}
-.verdict{margin:10px 0 0;font-weight:700}
-.verdict.ok{color:#1F6B37}.verdict.no{color:var(--brick-d)}
-.bonus-sec h2,.sources h2{font-family:var(--head);font-size:1.15rem;margin:0 0 6px}
-.bonus-list{display:grid;gap:8px}
-.bonus-item{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #CBE3BE;border-radius:14px;padding:8px 10px}
-.bonus-item svg{width:38px;height:38px;flex:0 0 38px}
-.bonus-item .t{flex:1;min-width:0}
-.bonus-item .t b{display:block}
-.bonus-item .t span{font-size:.82rem;color:var(--ink2);font-weight:600}
-.bonus-item .btn{min-height:44px;font-size:.92rem;padding:4px 12px;box-shadow:0 3px 0 var(--ink)}
-.sources{font-size:.86rem;color:var(--ink2)}
-.sources ul{padding-left:1.1em;margin:4px 0}
+.fine{font-size:.82rem;color:var(--ink2)}
+.jr{max-width:640px;text-align:left;align-items:stretch}
+.jr h1{text-align:center}
+.jr-area{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.jr-area h2{font-family:var(--head);font-size:1.1rem;margin:0 0 4px}
+.jr-area ul{margin:0;padding-left:1.1em}
+.jr-area li{margin:5px 0;font-size:.93rem;line-height:1.4}
+.jr-area li.lock{color:var(--ink2);list-style:"🔒 ";font-weight:700}
+.jr-area .tag{font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brick-d);margin-right:4px}
+.sources{font-size:.88rem}
 .sources li{margin:3px 0}
-.fine{font-size:.8rem;color:var(--ink2)}
-.overlay{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 20%,#FFF8EA 0,#FCE6C0 60%,#F5D3A0 100%);display:flex;padding:18px;overflow-y:auto}
-.overlay[hidden]{display:none}
-.ov-card{max-width:520px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin:auto}
-.ov-card h1{font-family:var(--head);font-weight:700;font-size:clamp(1.8rem,7vw,2.6rem);line-height:1.05;margin:0}
-.ov-card h1 span{color:var(--brick)}
-.ov-card p{margin:0;font-size:1.02rem}
-.ov-bot{width:160px;height:190px;overflow:visible}
-.ov-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:6px}
-.ov-actions .btn{width:100%}
-.ov-facts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.pill{background:#fff;border:2px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.82rem;font-weight:800}
-.final-badges{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:360px}
-.final-badges div{aspect-ratio:1;background:#fff;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center}
-.final-badges div.off{border:2px dashed #B9A27A;background:#F7EAD2}
-.final-badges div.off svg{opacity:.2;filter:grayscale(1)}
-.final-badges svg{width:72%;height:72%}
-.confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:40;pointer-events:none;border-radius:2px;animation:fall 1.8s ease-in forwards}
-@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.7}}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row .btn{width:auto;flex:1 1 140px}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="app" id="app">
-  <header class="top">
-    <div class="top-row">
-      <h1 class="brand">Beanie's Freedom Trail Quest<small>An illustrated Boston walk · 7 stops + 3 side quests</small></h1>
-      <div class="progress"><span class="bar" aria-hidden="true"><i id="barFill"></i></span><span id="progText" aria-live="polite">0/7</span></div>
-      <button class="icon-btn" id="restartBtn" type="button" aria-label="Restart the tour">↺ <span class="hide-xs">Restart</span></button>
-    </div>
-    <div class="shelf" id="shelf" aria-label="Badge shelf"></div>
-  </header>
+<canvas id="game" aria-label="Bruin's Freedom Trail game world. Use arrow keys or WASD to move and Space to jet-hover. Open the journal for all facts in text form." role="img"></canvas>
 
-  <section class="map-wrap" aria-label="Illustrated map of the Freedom Trail">
-    <svg id="map" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Map. Numbered stops are buttons.">
-      <defs>
-        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#E2CDA5"/></pattern>
-        <pattern id="waves" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9 Q10 3 20 9 T40 9" fill="none" stroke="#7DBCD9" stroke-width="2"/></pattern>
-      </defs>
-      <rect width="800" height="900" fill="#F6E7C9"/>
-      <rect width="800" height="900" fill="url(#dots)"/>
-      <path d="M0 0 H540 C520 40 470 70 420 92 C330 130 250 200 190 290 C140 360 70 410 0 440 Z" fill="#A9D7EC"/>
-      <path d="M0 0 H540 C520 40 470 70 420 92 C330 130 250 200 190 290 C140 360 70 410 0 440 Z" fill="url(#waves)" opacity=".7"/>
-      <text class="map-label water" x="90" y="190" transform="rotate(-36 90 190)">CHARLES RIVER</text>
-      <path d="M800 0 H610 C660 40 700 90 712 160 C724 240 700 300 724 380 C748 470 720 560 742 650 C760 740 740 820 760 900 H800 Z" fill="#A9D7EC"/>
-      <path d="M800 0 H610 C660 40 700 90 712 160 C724 240 700 300 724 380 C748 470 720 560 742 650 C760 740 740 820 760 900 H800 Z" fill="url(#waves)" opacity=".7"/>
-      <text class="map-label water" x="770" y="540" transform="rotate(90 770 540)">BOSTON HARBOR</text>
-      <g transform="translate(752 230)"><path d="M-18 0 H18 L12 9 H-12 Z" fill="#B23A48"/><path d="M0 -26 V0 M0 -26 L14 -4 H0" fill="#fff" stroke="#1F2340" stroke-width="2"/></g>
-      <path d="M210 640 C250 610 360 615 400 650 C420 700 400 770 350 790 C290 805 230 790 205 750 C190 715 192 670 210 640Z" fill="#B7DA95" stroke="#7FB062" stroke-width="3"/>
-      <path d="M95 640 C130 625 175 628 196 645 C204 690 200 745 190 770 C150 785 110 780 92 760 C80 720 82 670 95 640Z" fill="#C4E3A6" stroke="#7FB062" stroke-width="3"/>
-      <ellipse cx="128" cy="745" rx="26" ry="12" fill="#A9D7EC" stroke="#7DBCD9" stroke-width="2"/>
-      <path d="M150 600 C190 520 300 490 360 520 C340 560 300 590 250 600 Z" fill="#EEDAB4"/>
-      <text class="map-label opt" x="262" y="512">Beacon Hill</text>
-      <text class="map-label opt" x="470" y="230">North End</text>
-      <text class="map-label opt" x="100" y="626">Public Garden</text>
-      <g fill="#5E9B45"><circle cx="240" cy="660" r="11"/><circle cx="262" cy="770" r="12"/><circle cx="372" cy="700" r="10"/><circle cx="118" cy="660" r="10"/><circle cx="176" cy="740" r="11"/><circle cx="330" cy="770" r="9"/></g>
-      <g id="illus" aria-hidden="true">
-        <g transform="translate(250 722)"><ellipse cx="0" cy="0" rx="16" ry="10" fill="#fff" stroke="#1F2340" stroke-width="2"/><circle cx="-6" cy="-2" r="3" fill="#1F2340"/><circle cx="17" cy="-6" r="7" fill="#fff" stroke="#1F2340" stroke-width="2"/><path d="M-10 9 v7 M10 9 v7" stroke="#1F2340" stroke-width="2"/></g>
-        <g transform="translate(395 525)"><rect x="-26" y="0" width="52" height="22" fill="#C86B4E" stroke="#1F2340" stroke-width="2"/><path d="M-16 0 A16 16 0 0 1 16 0 Z" fill="#E9B44C" stroke="#1F2340" stroke-width="2"/><path d="M0 -16 v-8" stroke="#1F2340" stroke-width="2"/><rect x="-18" y="8" width="6" height="8" fill="#FFF4E0"/><rect x="-3" y="8" width="6" height="8" fill="#FFF4E0"/><rect x="12" y="8" width="6" height="8" fill="#FFF4E0"/></g>
-        <g transform="translate(468 630)" fill="#B9B4A7" stroke="#1F2340" stroke-width="2"><path d="M-22 10 v-14 a8 8 0 0 1 16 0 v14z"/><path d="M-2 10 v-18 a9 9 0 0 1 18 0 v18z"/><path d="M20 10 v-10 a6 6 0 0 1 12 0 v10z"/></g>
-        <g transform="translate(610 535)"><rect x="-16" y="-8" width="32" height="26" fill="#B23A48" stroke="#1F2340" stroke-width="2"/><path d="M-18 -8 L0 -22 L18 -8Z" fill="#8E2533" stroke="#1F2340" stroke-width="2"/><rect x="-4" y="-38" width="8" height="18" fill="#FFF4E0" stroke="#1F2340" stroke-width="2"/></g>
-        <g transform="translate(520 400)"><rect x="-24" y="-6" width="48" height="24" fill="#C86B4E" stroke="#1F2340" stroke-width="2"/><rect x="-5" y="-24" width="10" height="18" fill="#FFF4E0" stroke="#1F2340" stroke-width="2"/><path d="M-9 -30 q9 -8 18 0" stroke="#9A6B12" stroke-width="3" fill="none"/></g>
-        <g transform="translate(690 290)"><rect x="-16" y="-4" width="32" height="20" fill="#7A6E62" stroke="#1F2340" stroke-width="2"/><path d="M-19 -4 L0 -20 L19 -4Z" fill="#4A4038" stroke="#1F2340" stroke-width="2"/><rect x="-4" y="4" width="8" height="12" fill="#E9B44C"/></g>
-        <g transform="translate(615 120)"><rect x="-10" y="-10" width="20" height="40" fill="#B23A48" stroke="#1F2340" stroke-width="2"/><path d="M-10 -10 L0 -50 L10 -10Z" fill="#FFF4E0" stroke="#1F2340" stroke-width="2"/><circle cx="-3" cy="2" r="3" fill="#FFD25A"/><circle cx="4" cy="2" r="3" fill="#FFD25A"/></g>
-        <g transform="translate(70 868)"><rect x="-56" y="-18" width="112" height="32" rx="8" fill="#1F5C3A" stroke="#1F2340" stroke-width="2"/><text x="0" y="3" text-anchor="middle" dominant-baseline="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-weight="700" font-size="15" fill="#fff">⟵ to Fenway</text></g>
-      </g>
-      <g id="pathLayer"></g>
-      <g id="markerLayer"></g>
-      <g id="botLayer"></g>
-      <g transform="translate(480 820)" aria-hidden="true"><circle r="24" fill="#FFFBF3" stroke="#1F2340" stroke-width="2"/><path d="M0 -18 L6 0 L0 18 L-6 0Z" fill="#B23A48"/><path d="M0 0 L6 0 L0 18Z" fill="#1F2340"/><text y="-30" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-weight="700" font-size="14" fill="#1F2340">N</text></g>
-    </svg>
-    <div class="map-hint">Illustrated map · not to scale</div>
-  </section>
-
-  <main class="panel" id="panel">
-    <div class="panel-inner">
-      <div class="speech">
-        <div class="avatar" id="avatar" aria-hidden="true"></div>
-        <div class="bubble" id="bubble" role="button" tabindex="0" aria-label="Beanie's speech bubble. Tap to show the full line.">
-          <span class="who">Beanie says</span>
-          <span id="sayText" aria-hidden="true"></span>
-          <span class="skip">tap to skip ▸</span>
-        </div>
-      </div>
-      <p class="sr-only" id="sayLive" aria-live="polite"></p>
-      <article class="card" id="card"></article>
-      <section class="trivia" id="trivia" aria-live="polite" hidden></section>
-      <div class="nav">
-        <button class="btn" id="prevBtn" type="button">◀ Back</button>
-        <button class="btn primary" id="nextBtn" type="button">Next stop ▶</button>
-      </div>
-      <p class="fine" style="margin:-4px 0 0;text-align:center">Keyboard: → or Enter for next, ← for back.</p>
-      <section class="card bonus-sec" aria-labelledby="bonusH">
-        <h2 id="bonusH">🌟 Bonus side quests</h2>
-        <p class="fine" style="margin:0 0 8px">These aren't on the Freedom Trail, but Beanie can't resist them. Visit any time after you start.</p>
-        <div class="bonus-list" id="bonusList"></div>
-      </section>
-      <section class="card sources" aria-labelledby="srcH">
-        <h2 id="srcH">Sources</h2>
-        <p style="margin:0 0 4px">Facts come from the pages below. All walking times are approximate. Main-trail times add up the per-site distances published by The Freedom Trail Foundation (including the sites in between). Bonus times are rough estimates from map distance. Check each site's own page before you go.</p>
-        <ul id="sourceList"></ul>
-        <p class="fine">Beanie is an original character made for this page. The map is illustrative and not to scale.</p>
-      </section>
+<div class="hud">
+  <div class="hud-left">
+    <div class="chip title">Bruin's Freedom Trail</div>
+    <div class="counters">
+      <div class="chip count" id="cFinds" title="Collectibles found"><span aria-hidden="true">✨</span><span id="nFinds">0/23</span></div>
+      <div class="chip count" id="cMarks" title="Landmarks discovered"><span class="dots" id="dots" aria-hidden="true"></span><span id="nMarks" class="sr-only"></span></div>
     </div>
-  </main>
+  </div>
+  <div class="hud-right">
+    <button class="hbtn" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound is off. Turn sound on" title="Sound (M)">🔇</button>
+    <button class="hbtn" id="journalBtn" type="button" aria-label="Open the journal: facts, tips and sources" title="Journal (J)">📖</button>
+    <button class="hbtn" id="helpBtn" type="button" aria-label="Controls and help" title="Help">?</button>
+  </div>
 </div>
+<div class="chip toast" id="toast" aria-live="polite"></div>
+<div class="fact" id="fact" role="status" aria-live="polite">
+  <button class="x" id="factX" type="button" aria-label="Close fact card">✕</button>
+  <div class="k" id="factK"></div>
+  <h2 id="factT"></h2>
+  <p id="factP"></p>
+  <div class="note" id="factN"></div>
+  <div class="src" id="factS"></div>
+</div>
+<div class="chip hint" id="hint"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> / <kbd>WASD</kbd> move · hold <kbd>Space</kbd> to jump &amp; jet-hover · hover &amp; click anything!</div>
+<div id="stick" aria-hidden="true"><div id="knob"></div></div>
+<button id="hoverBtn" type="button" aria-label="Jump and hover. Hold to keep hovering."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 6h14v18l-7 6-7-6z" fill="#FFF4E0" stroke="#1F2340" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 31l5 7 5-7" fill="#FFD25A" stroke="#1F2340" stroke-width="2" stroke-linejoin="round"/></svg>Hover</button>
 
 <div class="overlay" id="intro" role="dialog" aria-modal="true" aria-labelledby="introH">
-  <div class="ov-card">
-    <svg class="ov-bot" id="introBot" viewBox="-60 -134 120 142" aria-hidden="true"></svg>
-    <h1 id="introH">Hi! I'm <span>Beanie</span>,<br>your Beantown robot.</h1>
-    <p>Let's walk Boston's Freedom Trail, a 2.5-mile red line that links 16 historic sites. We'll do the first seven, from Boston Common to Old North Church. You'll earn a badge at every stop and can try a trivia question at each one. I'll point out snack spots along the way.</p>
-    <div class="ov-facts"><span class="pill">🧭 7 stops</span><span class="pill">🏅 badges</span><span class="pill">❓ trivia</span><span class="pill">🌟 3 side quests</span></div>
-    <div class="ov-actions">
-      <button class="btn primary" id="startBtn" type="button">Let's roll! ▶</button>
+  <div class="ov">
+    <canvas id="introBot" width="300" height="340" aria-hidden="true"></canvas>
+    <h1 id="introH">Meet <span>Bruin</span>,<br>a tiny jet-hover robot.</h1>
+    <p>Hop, bounce and hover along Boston's Freedom Trail. Bump the seven landmarks to make them react, hunt for hidden collectibles, and every find pops up a real fact with its source.</p>
+    <div class="ctrls" id="ctrlList">
+      <b>Move</b><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · on touch, drag the joystick</span>
+      <b>Jump &amp; hover</b><span>Tap <kbd>Space</kbd> to jump, <b>hold</b> it to jet-hover and float down slowly · on touch, the Hover button</span>
+      <b>Play</b><span>Hover your mouse over or tap anything: trees, cows, ducks, lamps, buildings…</span>
+      <b>More</b><span><kbd>J</kbd> journal and sources · <kbd>M</kbd> sound · <kbd>Esc</kbd> close cards</span>
+    </div>
+    <div class="row" style="width:100%;max-width:420px">
+      <button class="btn primary" id="playBtn" type="button">Let's play ▶</button>
       <button class="btn" id="freshBtn" type="button" hidden>Start over</button>
     </div>
-    <p class="fine">Your progress saves on this device.</p>
+    <p class="fine">Sound starts off. Tap 🔇 to turn it on. Progress saves on this device. The map is a playful, not-to-scale version of the real route.</p>
   </div>
 </div>
 
-<div class="overlay" id="done" role="dialog" aria-modal="true" aria-labelledby="doneH" hidden>
-  <div class="ov-card">
-    <svg class="ov-bot" id="doneBot" viewBox="-60 -134 120 142" aria-hidden="true"></svg>
-    <h1 id="doneH">Trail <span>complete!</span></h1>
-    <p id="doneText"></p>
-    <div class="final-badges" id="finalBadges"></div>
-    <div class="ov-actions">
-      <button class="btn green" id="toBonusBtn" type="button">🌟 Try the bonus side quests</button>
-      <button class="btn" id="closeDoneBtn" type="button">Back to the map</button>
-      <button class="btn" id="doneRestartBtn" type="button">↺ Restart tour</button>
-    </div>
+<div class="overlay" id="journal" role="dialog" aria-modal="true" aria-labelledby="jH" hidden>
+  <div class="ov jr">
+    <h1 id="jH">Bruin's <span>journal</span></h1>
+    <p class="fine" style="text-align:center" id="jSummary"></p>
+    <div id="jBody" style="display:flex;flex-direction:column;gap:10px"></div>
+    <section class="jr-area sources" aria-labelledby="srcH">
+      <h2 id="srcH">Sources</h2>
+      <p class="fine" style="margin:0 0 4px">Facts come from these pages. All walking times are approximate. Main-trail times add up the per-site distances published by The Freedom Trail Foundation, and bonus times are rough estimates from map distance. Check each site's own page for current visiting details.</p>
+      <ul id="srcList"></ul>
+      <p class="fine">Bruin is an original character made for this page. Sound effects are generated live in your browser.</p>
+    </section>
+    <div class="row"><button class="btn primary" id="jClose" type="button">Back to playing</button><button class="btn" id="jRestart" type="button">↺ Restart</button></div>
   </div>
 </div>
+
+<div class="overlay" id="finish" role="dialog" aria-modal="true" aria-labelledby="fH" hidden>
+  <div class="ov">
+    <canvas id="finishBot" width="300" height="340" aria-hidden="true"></canvas>
+    <h1 id="fH">Trail <span>complete!</span></h1>
+    <p id="fText"></p>
+    <div class="row" style="width:100%;max-width:420px"><button class="btn green" id="fKeep" type="button">Keep exploring ▶</button><button class="btn" id="fJournal" type="button">📖 Journal</button></div>
+  </div>
+</div>
+<style>.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}</style>
+<noscript><div style="position:fixed;inset:0;background:#FFF4E0;padding:20px;z-index:99">This little game needs JavaScript. The Freedom Trail runs 2.5 miles past 16 historic sites. Visit <a href="https://www.thefreedomtrail.org/about">thefreedomtrail.org</a> to learn more.</div></noscript>
 <script>
 (function(){
 "use strict";
-var REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-var KEY = "beanie-freedom-trail-v1";
-var FT = "https://www.thefreedomtrail.org/trail-sites/";
-var K = 'stroke="#1F2340" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
-var ICON = {
-  cow:'<circle cx="24" cy="24" r="22" fill="#DFF0CF"/><ellipse cx="24" cy="27" rx="13" ry="11" fill="#fff" '+K+'/><ellipse cx="24" cy="32" rx="8" ry="5" fill="#F8B8C4" '+K+'/><circle cx="21" cy="32" r="1.2" fill="#1F2340"/><circle cx="27" cy="32" r="1.2" fill="#1F2340"/><circle cx="19" cy="23" r="1.8" fill="#1F2340"/><circle cx="29" cy="23" r="1.8" fill="#1F2340"/><path d="M12 18 l-5 -3 M36 18 l5 -3" '+K+'/><circle cx="29" cy="19" r="3" fill="#1F2340"/>',
-  dome:'<circle cx="24" cy="24" r="22" fill="#FFF1CF"/><rect x="9" y="27" width="30" height="12" fill="#C86B4E" '+K+'/><path d="M14 27 a10 10 0 0 1 20 0z" fill="#E9B44C" '+K+'/><path d="M24 17 v-6" '+K+'/><circle cx="24" cy="10" r="2" fill="#E9B44C" '+K+'/>',
-  stone:'<circle cx="24" cy="24" r="22" fill="#ECE8DF"/><path d="M14 40 v-18 a10 10 0 0 1 20 0 v18z" fill="#B9B4A7" '+K+'/><circle cx="24" cy="25" r="3.5" fill="#fff" '+K+'/><path d="M20 25 q-5 -5 -9 -1 M28 25 q5 -5 9 -1" fill="none" '+K+'/>',
-  lion:'<circle cx="24" cy="24" r="22" fill="#FBE0E3"/><circle cx="24" cy="27" r="12" fill="#E9B44C" '+K+'/><circle cx="24" cy="28" r="7.5" fill="#FFD98A" '+K+'/><circle cx="21.5" cy="26.5" r="1.3" fill="#1F2340"/><circle cx="26.5" cy="26.5" r="1.3" fill="#1F2340"/><path d="M22 31 q2 2 4 0" fill="none" '+K+'/><path d="M16 9 l3 4 l5 -5 l5 5 l3 -4 v7 h-16z" fill="#E9B44C" '+K+'/>',
-  hopper:'<circle cx="24" cy="24" r="22" fill="#FFF1CF"/><ellipse cx="22" cy="26" rx="11" ry="5" fill="#E9B44C" '+K+'/><circle cx="34" cy="23" r="4" fill="#E9B44C" '+K+'/><path d="M16 30 l-4 7 M22 30 l-1 7 M27 29 l6 7 l4 -6" fill="none" '+K+'/><path d="M35 19 q3 -7 8 -8" fill="none" '+K+'/><circle cx="35" cy="22" r="1" fill="#1F2340"/>',
-  house:'<circle cx="24" cy="24" r="22" fill="#E7E2DA"/><rect x="11" y="23" width="26" height="15" fill="#7A6E62" '+K+'/><path d="M8 24 L24 11 L40 24z" fill="#4A4038" '+K+'/><rect x="21" y="29" width="6" height="9" fill="#E9B44C" '+K+'/><rect x="14" y="27" width="5" height="5" fill="#FFF4E0" '+K+'/><rect x="29" y="27" width="5" height="5" fill="#FFF4E0" '+K+'/>',
-  lanterns:'<circle cx="24" cy="24" r="22" fill="#1F2340"/><path d="M17 10 v4 M31 10 v4" stroke="#FFF4E0" stroke-width="2.5"/><rect x="12" y="14" width="10" height="16" rx="3" fill="#FFD25A" stroke="#FFF4E0" stroke-width="2.5"/><rect x="26" y="14" width="10" height="16" rx="3" fill="#FFD25A" stroke="#FFF4E0" stroke-width="2.5"/><path d="M12 34 h10 M26 34 h10" stroke="#FFF4E0" stroke-width="2.5"/><circle cx="17" cy="22" r="2.5" fill="#fff"/><circle cx="31" cy="22" r="2.5" fill="#fff"/>',
-  duck:'<circle cx="24" cy="24" r="22" fill="#DFF0CF"/><ellipse cx="22" cy="30" rx="13" ry="8" fill="#FFD25A" '+K+'/><circle cx="30" cy="19" r="7" fill="#FFD25A" '+K+'/><path d="M36 19 l6 1 l-6 3z" fill="#F08A24" '+K+'/><circle cx="31" cy="17" r="1.3" fill="#1F2340"/><path d="M13 28 q5 4 12 1" fill="none" '+K+'/>',
-  acorn:'<circle cx="24" cy="24" r="22" fill="#F4E4C8"/><path d="M14 22 q10 -10 20 0 q-10 3 -20 0z" fill="#7A4A2A" '+K+'/><path d="M15 22 q0 14 9 17 q9 -3 9 -17z" fill="#C68A4E" '+K+'/><path d="M24 12 v-4" '+K+'/>',
-  ball:'<circle cx="24" cy="24" r="22" fill="#1F5C3A"/><circle cx="24" cy="24" r="13" fill="#fff" '+K+'/><path d="M15 15 q5 9 0 18 M33 15 q-5 9 0 18" fill="none" stroke="#B23A48" stroke-width="2"/>'
+var $=function(i){return document.getElementById(i);};
+var REDUCE=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+var FT="https://www.thefreedomtrail.org/trail-sites/",WK="https://en.wikipedia.org/wiki/";
+var SRC={
+ ftAbout:["The Freedom Trail Foundation: About","https://www.thefreedomtrail.org/about"],
+ common:["Freedom Trail: Boston Common",FT+"boston-common"],
+ sh:["Freedom Trail: Massachusetts State House",FT+"massachusetts-state-house"],
+ granary:["Freedom Trail: Granary Burying Ground",FT+"granary-burying-ground"],
+ osh:["Freedom Trail: Old State House",FT+"old-state-house"],
+ faneuil:["Freedom Trail: Faneuil Hall",FT+"faneuil-hall"],
+ revere:["Freedom Trail: Paul Revere House",FT+"paul-revere-house"],
+ onc:["Freedom Trail: Old North Church",FT+"old-north-church"],
+ nps:["National Park Service: Boston National Historical Park","https://www.nps.gov/bost/index.htm"],
+ wSH:["Wikipedia: Massachusetts State House",WK+"Massachusetts_State_House"],
+ wOSH:["Wikipedia: Old State House (Boston)",WK+"Old_State_House_(Boston)"],
+ wONC:["Wikipedia: Old North Church",WK+"Old_North_Church"],
+ wFT:["Wikipedia: Freedom Trail",WK+"Freedom_Trail"],
+ wPG:["Wikipedia: Public Garden (Boston)",WK+"Public_Garden_(Boston)"],
+ wSwan:["Wikipedia: Swan Boats",WK+"Swan_Boats_(Boston,_Massachusetts)"],
+ schon:["Nancy Schön: Make Way for Ducklings","https://www.schon.com/public/ducklings-boston.php"],
+ bu:["BU Today: Street Smarts, Beacon Hill","https://www.bu.edu/articles/2022/street-smarts-beacon-hill/"],
+ mlb:["MLB.com: Fenway Park","https://www.mlb.com/redsox/ballpark"],
+ wFen:["Wikipedia: Fenway Park",WK+"Fenway_Park"],
+ wGM:["Wikipedia: Green Monster",WK+"Green_Monster"],
+ wQM:["Wikipedia: Quincy Market",WK+"Quincy_Market"],
+ uoh:["Union Oyster House (official site)","https://www.unionoysterhouse.com/"],
+ mikes:["Mike’s Pastry: History","https://www.mikespastry.com/history/"],
+ wReg:["Wikipedia: Regina Pizzeria",WK+"Regina_Pizzeria"]
 };
-function icon(n){return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+ICON[n]+'</svg>';}
-
-var STOPS = [
- {id:"common",name:"Boston Common",x:300,y:700,icon:"cow",badge:"Cow Pasture Pass",
-  line:"Welcome to Boston Common! It dates to 1634, which makes it America's oldest public park. Townspeople's livestock grazed here until 1830, so watch your step. Joking. Mostly.",
-  facts:["Established in 1634, Boston Common is America’s oldest public park.","Puritan colonists bought the land rights from William Blackstone, the area’s first European settler. Townspeople’s livestock grazed here until 1830.","During the British occupation of Boston in 1775, more than 1,000 Redcoats camped on the Common."],
-  learn:FT+"boston-common",walk:"About 5 min · 0.2 mi to the State House",food:null,
-  q:"Boston Common was established in which year?",opts:["1634","1776","1912"],a:0,why:"It was 1634, more than 140 years before 1776."},
- {id:"statehouse",name:"Massachusetts State House",x:330,y:560,icon:"dome",badge:"Golden Dome",
-  line:"Ooh, shiny! That golden dome belongs to the Massachusetts State House. Fun twist: the copper under the gold came from Paul Revere's company.",
-  facts:["Designed by Charles Bulfinch, it has been the seat of Massachusetts government since it opened in 1798.","Its wooden dome was covered in copper by Paul Revere’s Revere Copper Company in 1802, then gilded with gold leaf in 1874.","The “Sacred Cod” hangs in the House of Representatives as its good-luck mascot, a nod to how important fishing was to early Massachusetts."],
-  learn:FT+"massachusetts-state-house",walk:"About 5 min · 0.2 mi to the Granary (you’ll pass Park Street Church)",food:null,
-  q:"What good-luck mascot hangs in the Massachusetts House of Representatives?",opts:["The Sacred Cod","A golden lobster","A bronze seagull"],a:0,why:"It's the Sacred Cod. Very fishy, very official."},
- {id:"granary",name:"Granary Burying Ground",x:450,y:585,icon:"stone",badge:"Soul Effigy Stone",
-  line:"Shh… indoor-beep voices, please. This is the Granary Burying Ground, founded in 1660. Some of the Revolution's biggest names rest here.",
-  facts:["Established in 1660, it’s named for a 12,000-bushel grain storage building that once stood next door.","John Hancock, Samuel Adams, Paul Revere and the victims of the Boston Massacre are buried here, and so are Benjamin Franklin’s parents.","There are about 2,300 markers here, but an estimated 5,000+ Bostonians are buried in the ground. Look for the “soul effigy,” a winged skull carved on many headstones."],
-  learn:FT+"granary-burying-ground",walk:"About 8 min · 0.3 mi to the Old State House (passing King’s Chapel, the Ben Franklin statue, Old Corner Bookstore and Old South Meeting House)",food:null,
-  q:"Which of these patriots is buried at the Granary?",opts:["Paul Revere","George Washington","Benjamin Franklin"],a:0,why:"It's Paul Revere. Franklin's parents are here, but Ben himself isn't."},
- {id:"oldstatehouse",name:"Old State House",x:545,y:500,icon:"lion",badge:"Lion & Unicorn",
-  line:"Built in 1713, the Old State House is the oldest surviving public building in Boston. Big, loud history happened right outside this door.",
-  facts:["Built in 1713, it’s the oldest surviving public building in Boston. It was the center of civic, political and business life.","The Boston Massacre took place right outside, on March 5, 1770.","On July 18, 1776, the Declaration of Independence was read from its balcony. Jubilant crowds then tore down the lion and unicorn on the roof and burned them."],
-  learn:FT+"old-state-house",walk:"About 4 min · 0.2 mi to Faneuil Hall (via the Boston Massacre site)",food:null,
-  q:"What was read aloud from the balcony on July 18, 1776?",opts:["The Declaration of Independence","The U.S. Constitution","A very long lunch order"],a:0,why:"It was the Declaration of Independence, read two weeks after it was declared."},
- {id:"faneuil",name:"Faneuil Hall & Quincy Market",x:585,y:385,icon:"hopper",badge:"Golden Grasshopper",
-  line:"Welcome to Faneuil Hall, the “Cradle of Liberty”! Look up for the golden grasshopper. During the War of 1812, people who didn't know about it could be suspected of spying. Luckily, I know everything. Well, this one thing.",
-  facts:["Built in 1741 as a center of commerce, it’s often called the “Cradle of Liberty” and the “home of free speech.”","In 1764, Americans first protested the Sugar Act and the Stamp Act here, setting out the doctrine later known as “no taxation without representation.”","The golden grasshopper weathervane was made by craftsman Shem Drowne. Tradition says it was used to spot spies during the War of 1812."],
-  learn:FT+"faneuil-hall",walk:"About 5–9 min · 0.3–0.4 mi to the Paul Revere House (the Freedom Trail’s own pages give both figures)",
-  food:'<b>Quincy Market</b>, right next door, is a historic marketplace that opened in 1826 and has been a festival marketplace with food stalls since 1976. Around the corner, <b>Union Oyster House</b> (41 Union St) has been open to diners since 1826 and is known as the oldest continuously operating restaurant in the U.S.',
-  q:"What critter sits on top of Faneuil Hall?",opts:["A golden grasshopper","A copper rooster","A silver codfish"],a:0,why:"It's a golden grasshopper by Shem Drowne. Hop hop!"},
- {id:"revere",name:"Paul Revere House",x:655,y:260,icon:"house",badge:"Revere's Front Door",
-  line:"Knock knock! Built around 1680, this is the oldest remaining structure in downtown Boston, and Paul Revere called it home. We're in the North End now, the pastry capital of my heart.",
-  facts:["Built around 1680, it’s the oldest remaining structure in downtown Boston.","Paul Revere owned the house from 1770 to 1800.","It’s the only official Freedom Trail historic site that’s a home."],
-  learn:FT+"paul-revere-house",walk:"About 5 min · 0.3 mi to Old North Church",
-  food:'You’re in the North End. Cannoli fans head to <b>Mike’s Pastry</b> (300 Hanover St, since 1946) or <b>Modern Pastry</b> (257 Hanover St, est. 1930). Pizza fans go to <b>Regina Pizzeria</b> (11½ Thacher St), founded in 1926 and known as Boston’s oldest pizzeria.',
-  q:"Roughly when was the Paul Revere House built?",opts:["Around 1680","Around 1776","Around 1850"],a:0,why:"It was built around 1680, almost a century before the famous ride."},
- {id:"oldnorth",name:"Old North Church",x:560,y:150,icon:"lanterns",badge:"Two Lanterns",
-  line:"Grand finale! On April 18, 1775, two lanterns shone from this steeple, a coded signal that British troops were on the move. As a robot with a light on my head, I'm honored.",
-  facts:["Built in 1723, it’s Boston’s oldest surviving church building.","On April 18, 1775, two lanterns in its steeple sent Paul Revere’s coded warning that British troops were headed to Lexington and Concord. “One if by land, and two if by sea!”","Paul Revere rang the church’s bells as a teenager. Over 1,100 people rest in the crypt beneath the sanctuary."],
-  learn:FT+"old-north-church",walk:"This is the last stop on Beanie’s route. The full Freedom Trail continues on to Charlestown.",
-  food:'Sweet tooth? <b>Ye Olde Pepper Candy Pantry</b> sits behind the church in the 1715 Clough House (21 Unity St). It belongs to Ye Olde Pepper Companie, which was founded in Salem in 1806 and is called America’s oldest candy company.',
-  q:"How many lanterns meant the British were coming by sea?",opts:["One","Two","Three"],a:1,why:"It was two: “One if by land, and two if by sea.”"}
+var AREAS=[
+ {id:"common",n:1,name:"Boston Common",x:0,y:0,r:240},
+ {id:"statehouse",n:2,name:"Massachusetts State House",x:400,y:-150,r:210},
+ {id:"granary",n:3,name:"Granary Burying Ground",x:760,y:150,r:170},
+ {id:"oldstatehouse",n:4,name:"Old State House",x:1110,y:10,r:190},
+ {id:"faneuil",n:5,name:"Faneuil Hall & Quincy Market",x:1410,y:320,r:230},
+ {id:"revere",n:6,name:"Paul Revere House",x:1720,y:100,r:170},
+ {id:"oldnorth",n:7,name:"Old North Church",x:2000,y:340,r:210},
+ {id:"garden",n:0,name:"Public Garden",x:-450,y:170,r:250,bonus:true},
+ {id:"acorn",n:0,name:"Acorn Street",x:330,y:-520,r:170,bonus:true},
+ {id:"fenway",n:0,name:"Fenway Park",x:-930,y:560,r:230,bonus:true}
 ];
-var BONUS = [
- {id:"garden",name:"Public Garden",x:150,y:700,icon:"duck",badge:"Duckling Buddy",
-  line:"Side quest! The Public Garden is right next to the Common. Quack check: Mrs. Mallard and her eight ducklings live here, in bronze.",
-  facts:["Established in 1837, it was the first public botanical garden in the United States.","The Swan Boats have paddled its pond seasonally since 1877.","Nancy Schön’s “Make Way for Ducklings” sculpture, installed in 1987, honors Robert McCloskey’s children’s book."],
-  learn:"https://en.wikipedia.org/wiki/Public_Garden_(Boston)",walk:"About 5 min from Boston Common (estimate), just across Charles St.",food:null,
-  q:"How many bronze ducklings follow Mrs. Mallard?",opts:["Six","Eight","Twelve"],a:1,why:"There are eight: Jack, Kack, Lack, Mack, Nack, Ouack, Pack and Quack."},
- {id:"acorn",name:"Acorn Street",x:232,y:556,icon:"acorn",badge:"Cobblestone Acorn",
-  line:"Cobblestone alert! Acorn Street on Beacon Hill was laid out in 1823 and is often called Boston's most photographed street. People live here, so snap a quick pic and keep it quiet.",
-  facts:["This Beacon Hill lane was laid out in 1823.","It’s a private way, and residents look after it. Neighbors formed the Acorn Street Association in the 1980s to stop the city from paving over its stones.","BU Today calls it the most photographed street in Boston."],
-  learn:"https://www.bu.edu/articles/2022/street-smarts-beacon-hill/",walk:"About 7–10 min (≈0.4 mi) from the State House (estimate), up and down steep Beacon Hill streets.",food:null,
-  q:"When was Acorn Street laid out?",opts:["1690","1823","1950"],a:1,why:"It was laid out in 1823. Those stones have stories."},
- {id:"fenway",name:"Fenway Park",x:62,y:812,icon:"ball",badge:"Green Monster Ball",
-  line:"Batter up! Fenway Park has been home to the Red Sox since 1912, which makes it the oldest active ballpark in Major League Baseball.",
-  facts:["The Boston Red Sox have played at Fenway since 1912. It’s the oldest active MLB ballpark.","Its left-field wall, the “Green Monster,” is 37 feet 2 inches high.","The wall wasn’t painted green until 1947. Before that, it was covered with ads."],
-  learn:"https://www.mlb.com/redsox/ballpark",walk:"About 1.5 mi (30–40 min) on foot west of the Public Garden (estimate), or take the T toward Kenmore Square.",food:null,
-  q:"About how tall is the Green Monster?",opts:["About 12 feet","About 37 feet","About 100 feet"],a:1,why:"It's 37 feet 2 inches. Even I'd need a ladder."}
+var MAIN=AREAS.filter(function(a){return !a.bonus;});
+function T(min,mi,to,extra){return min+" · "+mi+" to "+to+(extra?" "+extra:"")+".";}
+var DISC=[
+ {id:"welcome",area:"common",kind:"info",title:"The Freedom Trail starts here",text:"The Freedom Trail is a 2.5-mile red line that leads to 16 historic sites. Bruin's playground covers the first seven, from Boston Common to Old North Church, plus three bonus spots. Follow the red line!",src:[SRC.ftAbout]},
+ {id:"common",area:"common",kind:"landmark",title:"Boston Common",text:"Established in 1634, Boston Common is America’s oldest public park.",src:[SRC.common]},
+ {id:"common-bell",area:"common",kind:"find",icon:"bell",title:"Cowbell",text:"Puritan colonists bought the land rights from William Blackstone, the area’s first European settler. Townspeople’s livestock grazed here until 1830.",src:[SRC.common]},
+ {id:"common-button",area:"common",kind:"find",icon:"button",title:"Redcoat button",text:"During the British occupation of Boston in 1775, more than 1,000 Redcoats camped on the Common.",src:[SRC.common]},
+ {id:"tip-1",area:"common",kind:"tip",title:"Walk tip: to the State House",text:T("About 5 min","0.2 mi","the Massachusetts State House"),src:[SRC.common]},
+ {id:"statehouse",area:"statehouse",kind:"landmark",title:"Massachusetts State House",text:"Designed by Charles Bulfinch, the State House has been the seat of Massachusetts government since it opened in 1798.",src:[SRC.sh]},
+ {id:"sh-leaf",area:"statehouse",kind:"find",icon:"leaf",title:"Gold leaf",text:"The wooden dome was covered in copper by Paul Revere’s Revere Copper Company in 1802, then gilded with gold leaf in 1874.",src:[SRC.wSH]},
+ {id:"sh-cod",area:"statehouse",kind:"find",icon:"fish",title:"The Sacred Cod",text:"The “Sacred Cod” hangs in the House of Representatives as its good-luck mascot, a nod to how important fishing was to early Massachusetts.",src:[SRC.sh,SRC.wSH]},
+ {id:"tip-2",area:"statehouse",kind:"tip",title:"Walk tip: to the Granary",text:T("About 5 min","0.2 mi","the Granary Burying Ground","(you’ll pass Park Street Church)"),src:[SRC.sh]},
+ {id:"granary",area:"granary",kind:"landmark",title:"Granary Burying Ground",text:"Established in 1660, it’s named for a 12,000-bushel grain storage building that once stood next door.",src:[SRC.granary]},
+ {id:"gr-quill",area:"granary",kind:"find",icon:"quill",title:"Patriot’s quill",text:"John Hancock, Samuel Adams, Paul Revere and the victims of the Boston Massacre are buried here, and so are Benjamin Franklin’s parents.",src:[SRC.granary]},
+ {id:"gr-stone",area:"granary",kind:"find",icon:"stone",title:"Soul effigy rubbing",text:"There are about 2,300 markers here, but an estimated 5,000+ Bostonians are buried in the ground. Look for the “soul effigy,” a winged skull carved on many headstones.",src:[SRC.granary]},
+ {id:"tip-3",area:"granary",kind:"tip",title:"Walk tip: to the Old State House",text:T("About 8 min","0.3 mi","the Old State House","(passing King’s Chapel, the Ben Franklin statue, Old Corner Bookstore and Old South Meeting House)"),src:[SRC.granary]},
+ {id:"oldstatehouse",area:"oldstatehouse",kind:"landmark",title:"Old State House",text:"Built in 1713, it’s the oldest surviving public building in Boston. It was the center of civic, political and business life.",src:[SRC.osh]},
+ {id:"osh-lion",area:"oldstatehouse",kind:"find",icon:"lion",title:"Little lion",text:"On July 18, 1776, the Declaration of Independence was read from the balcony. Jubilant crowds then tore down the lion and unicorn on the roof and burned them.",src:[SRC.wOSH]},
+ {id:"osh-star",area:"oldstatehouse",kind:"find",icon:"star",title:"Cobblestone marker",text:"The Boston Massacre took place right outside the Old State House, on March 5, 1770.",src:[SRC.osh]},
+ {id:"tip-4",area:"oldstatehouse",kind:"tip",title:"Walk tip: to Faneuil Hall",text:T("About 4 min","0.2 mi","Faneuil Hall","(via the Boston Massacre site)"),src:[SRC.osh]},
+ {id:"faneuil",area:"faneuil",kind:"landmark",title:"Faneuil Hall",text:"Built in 1741 as a center of commerce, Faneuil Hall is often called the “Cradle of Liberty” and the “home of free speech.”",src:[SRC.faneuil]},
+ {id:"fh-scroll",area:"faneuil",kind:"find",icon:"scroll",title:"Protest scroll",text:"In 1764, Americans first protested the Sugar Act and the Stamp Act here, setting out the doctrine later known as “no taxation without representation.”",src:[SRC.faneuil]},
+ {id:"fh-hopper",area:"faneuil",kind:"find",icon:"hopper",title:"Golden grasshopper",text:"The golden grasshopper weathervane was made by craftsman Shem Drowne. Tradition says it was used to spot spies during the War of 1812.",src:[SRC.faneuil]},
+ {id:"fh-food",area:"faneuil",kind:"food",icon:"shell",title:"Snack tip: Quincy Market",text:"Quincy Market, right next door, is a historic marketplace that opened in 1826 and has been a festival marketplace with food stalls since 1976. Around the corner, Union Oyster House (41 Union St) has been open to diners since 1826 and is known as the oldest continuously operating restaurant in the U.S.",src:[SRC.wQM,SRC.uoh]},
+ {id:"tip-5",area:"faneuil",kind:"tip",title:"Walk tip: to the Paul Revere House",text:"About 5–9 min · 0.3–0.4 mi to the Paul Revere House (the Freedom Trail’s own pages give both figures).",src:[SRC.faneuil,SRC.revere]},
+ {id:"revere",area:"revere",kind:"landmark",title:"Paul Revere House",text:"Built around 1680, it’s the oldest remaining structure in downtown Boston.",src:[SRC.revere]},
+ {id:"pr-key",area:"revere",kind:"find",icon:"key",title:"Front-door key",text:"Paul Revere owned the house from 1770 to 1800.",src:[SRC.revere]},
+ {id:"pr-sign",area:"revere",kind:"find",icon:"plaque",title:"House sign",text:"It’s the only official Freedom Trail historic site that’s a home.",src:[SRC.revere]},
+ {id:"pr-food",area:"revere",kind:"food",icon:"pastry",title:"Snack tip: the North End",text:"You’re in the North End. Cannoli fans head to Mike’s Pastry (300 Hanover St, since 1946) or Modern Pastry (257 Hanover St, est. 1930). Pizza fans go to Regina Pizzeria (11½ Thacher St), founded in 1926 and known as Boston’s oldest pizzeria.",src:[SRC.mikes,SRC.wReg]},
+ {id:"tip-6",area:"revere",kind:"tip",title:"Walk tip: to Old North Church",text:T("About 5 min","0.3 mi","Old North Church"),src:[SRC.revere]},
+ {id:"oldnorth",area:"oldnorth",kind:"landmark",title:"Old North Church",text:"Built in 1723, it’s Boston’s oldest surviving church building.",src:[SRC.onc,SRC.wONC]},
+ {id:"on-lantern",area:"oldnorth",kind:"find",icon:"lantern",title:"Signal lantern",text:"On April 18, 1775, two lanterns in the steeple sent Paul Revere’s coded warning that British troops were headed to Lexington and Concord. “One if by land, and two if by sea!”",src:[SRC.onc]},
+ {id:"on-bell",area:"oldnorth",kind:"find",icon:"cbell",title:"Church bell",text:"Paul Revere rang the church’s bells as a teenager. Over 1,100 people rest in the crypt beneath the sanctuary.",src:[SRC.onc]},
+ {id:"on-food",area:"oldnorth",kind:"food",icon:"candy",title:"Snack tip: candy!",text:"Ye Olde Pepper Candy Pantry sits behind the church in the 1715 Clough House (21 Unity St). It belongs to Ye Olde Pepper Companie, which was founded in Salem in 1806 and is called America’s oldest candy company.",src:[SRC.onc]},
+ {id:"tip-7",area:"oldnorth",kind:"tip",title:"End of Bruin’s route",text:"This is the last stop on Bruin’s route. The full Freedom Trail continues on to Charlestown.",src:[SRC.wFT]},
+ {id:"garden",area:"garden",kind:"landmark",title:"Public Garden",text:"Established in 1837, the Public Garden was the first public botanical garden in the United States.",src:[SRC.wPG]},
+ {id:"pg-feather",area:"garden",kind:"find",icon:"feather",title:"Swan feather",text:"The Swan Boats have paddled the garden’s pond seasonally since 1877.",src:[SRC.wSwan]},
+ {id:"pg-duck",area:"garden",kind:"find",icon:"duck",title:"Bronze duckling",text:"Nancy Schön’s “Make Way for Ducklings” sculpture, installed in 1987, honors Robert McCloskey’s children’s book. Mrs. Mallard leads eight bronze ducklings.",src:[SRC.schon]},
+ {id:"tip-g",area:"garden",kind:"tip",title:"Walk tip: Public Garden",text:"About 5 min from Boston Common, just across Charles St.",src:[SRC.wPG],est:true},
+ {id:"acorn",area:"acorn",kind:"landmark",title:"Acorn Street",text:"This Beacon Hill lane was laid out in 1823.",src:[SRC.bu]},
+ {id:"ac-stone",area:"acorn",kind:"find",icon:"cobble",title:"Cobblestone",text:"Acorn Street is a private way, and people live here, so snap a quick photo and keep it quiet.",src:[SRC.bu]},
+ {id:"ac-camera",area:"acorn",kind:"find",icon:"camera",title:"Camera",text:"BU Today calls Acorn Street the most photographed street in Boston.",src:[SRC.bu]},
+ {id:"tip-a",area:"acorn",kind:"tip",title:"Walk tip: Acorn Street",text:"About 7–10 min (≈0.4 mi) from the State House, up and down steep Beacon Hill streets.",src:[SRC.bu],est:true},
+ {id:"fenway",area:"fenway",kind:"landmark",title:"Fenway Park",text:"The Boston Red Sox have played at Fenway Park since 1912. It’s the oldest active ballpark in Major League Baseball.",src:[SRC.wFen,SRC.mlb]},
+ {id:"fw-ball",area:"fenway",kind:"find",icon:"ball",title:"Baseball",text:"Fenway’s left-field wall, the “Green Monster,” is 37 feet 2 inches high.",src:[SRC.wGM]},
+ {id:"fw-paint",area:"fenway",kind:"find",icon:"paint",title:"Green paint can",text:"The wall wasn’t painted green until 1947. Before that, it was covered with ads.",src:[SRC.wGM]},
+ {id:"tip-f",area:"fenway",kind:"tip",title:"Walk tip: Fenway Park",text:"About 1.5 mi (30–40 min) on foot west of the Public Garden, or take the T toward Kenmore Square.",src:[SRC.wFen],est:true}
 ];
-var SOURCES = [
- ["The Freedom Trail Foundation: About the trail","https://www.thefreedomtrail.org/about"],
- ["Freedom Trail: Boston Common",FT+"boston-common"],
- ["Freedom Trail: Massachusetts State House",FT+"massachusetts-state-house"],
- ["Freedom Trail: Granary Burying Ground",FT+"granary-burying-ground"],
- ["Freedom Trail: Old State House",FT+"old-state-house"],
- ["Freedom Trail: Faneuil Hall",FT+"faneuil-hall"],
- ["Freedom Trail: Paul Revere House",FT+"paul-revere-house"],
- ["Freedom Trail: Old North Church",FT+"old-north-church"],
- ["National Park Service: Boston National Historical Park","https://www.nps.gov/bost/index.htm"],
- ["Wikipedia: Massachusetts State House (dome, Sacred Cod)","https://en.wikipedia.org/wiki/Massachusetts_State_House"],
- ["Wikipedia: Old State House (July 18, 1776 reading)","https://en.wikipedia.org/wiki/Old_State_House_(Boston)"],
- ["Wikipedia: Old North Church","https://en.wikipedia.org/wiki/Old_North_Church"],
- ["Wikipedia: Freedom Trail","https://en.wikipedia.org/wiki/Freedom_Trail"],
- ["Wikipedia: Public Garden (Boston)","https://en.wikipedia.org/wiki/Public_Garden_(Boston)"],
- ["Wikipedia: Swan Boats","https://en.wikipedia.org/wiki/Swan_Boats_(Boston,_Massachusetts)"],
- ["Nancy Schön: Make Way for Ducklings","https://www.schon.com/public/ducklings-boston.php"],
- ["BU Today: Street Smarts, Beacon Hill (Acorn Street)","https://www.bu.edu/articles/2022/street-smarts-beacon-hill/"],
- ["MLB.com: Fenway Park","https://www.mlb.com/redsox/ballpark"],
- ["Wikipedia: Fenway Park","https://en.wikipedia.org/wiki/Fenway_Park"],
- ["Wikipedia: Green Monster","https://en.wikipedia.org/wiki/Green_Monster"],
- ["Wikipedia: Quincy Market","https://en.wikipedia.org/wiki/Quincy_Market"],
- ["Union Oyster House (official site)","https://www.unionoysterhouse.com/"],
- ["Mike’s Pastry: History (official site)","https://www.mikespastry.com/history/"],
- ["Wikipedia: Regina Pizzeria","https://en.wikipedia.org/wiki/Regina_Pizzeria"]
-];
-var ALL = STOPS.concat(BONUS);
-function byId(id){for(var i=0;i<ALL.length;i++) if(ALL[i].id===id) return ALL[i]; return null;}
-function mainIndex(id){for(var i=0;i<STOPS.length;i++) if(STOPS[i].id===id) return i; return -1;}
-var NS="http://www.w3.org/2000/svg";
-var $=function(id){return document.getElementById(id);};
-
-function robotSVG(){
-  var D='stroke="#1F2340"';
-  return '<g class="bot"><ellipse cx="0" cy="3" rx="26" ry="6" fill="#1F2340" opacity=".18"/><g class="bob">'+
-   '<path d="M0 -104 V-118" '+D+' stroke-width="3" stroke-linecap="round"/>'+
-   '<circle class="bulb" cx="0" cy="-123" r="7" fill="#FFD25A" '+D+' stroke-width="2.5"/>'+
-   '<path d="M-24 -95 Q0 -118 24 -95 Z" fill="#E9B44C" '+D+' stroke-width="3" stroke-linejoin="round"/>'+
-   '<rect x="-36" y="-98" width="72" height="56" rx="24" fill="#FFF6E6" '+D+' stroke-width="3"/>'+
-   '<rect x="-27" y="-89" width="54" height="38" rx="16" fill="#BFEDE6" '+D+' stroke-width="2"/>'+
-   '<g class="eye"><ellipse cx="-11" cy="-72" rx="5.5" ry="7.5" fill="#1F2340"/><circle cx="-9" cy="-75" r="2" fill="#fff"/></g>'+
-   '<g class="eye"><ellipse cx="11" cy="-72" rx="5.5" ry="7.5" fill="#1F2340"/><circle cx="13" cy="-75" r="2" fill="#fff"/></g>'+
-   '<circle cx="-20" cy="-59" r="4" fill="#FF8FA3" opacity=".85"/><circle cx="20" cy="-59" r="4" fill="#FF8FA3" opacity=".85"/>'+
-   '<path class="mouth" d="M-5 -61 Q0 -55 5 -61" fill="none" '+D+' stroke-width="2.5" stroke-linecap="round"/>'+
-   '<path d="M-22 -34 q-14 4 -16 16" fill="none" '+D+' stroke-width="5" stroke-linecap="round"/><circle cx="-38" cy="-17" r="4.5" fill="#E9B44C" '+D+' stroke-width="2"/>'+
-   '<g class="arm-r"><path d="M22 -34 q14 4 16 16" fill="none" '+D+' stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="-17" r="4.5" fill="#E9B44C" '+D+' stroke-width="2"/></g>'+
-   '<rect x="-23" y="-44" width="46" height="34" rx="14" fill="#B23A48" '+D+' stroke-width="3"/>'+
-   '<circle cx="0" cy="-27" r="8.5" fill="#FFF6E6" '+D+' stroke-width="2"/>'+
-   '<text x="0" y="-26.5" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,Trebuchet MS,sans-serif" font-weight="700" font-size="12" fill="#B23A48">B</text>'+
-   '<rect x="-17" y="-12" width="11" height="12" rx="4" fill="#454A6B"/><rect x="6" y="-12" width="11" height="12" rx="4" fill="#454A6B"/>'+
-   '<ellipse cx="-12" cy="0" rx="9" ry="4" fill="#1F2340"/><ellipse cx="12" cy="0" rx="9" ry="4" fill="#1F2340"/>'+
-   '</g></g>';
+var DMAP={};DISC.forEach(function(d){DMAP[d.id]=d;});
+var NFINDS=DISC.filter(function(d){return d.kind==="find"||d.kind==="food";}).length;
+var SOURCES=[SRC.ftAbout,SRC.common,SRC.sh,SRC.granary,SRC.osh,SRC.faneuil,SRC.revere,SRC.onc,SRC.nps,SRC.wSH,SRC.wOSH,SRC.wONC,SRC.wFT,SRC.wPG,SRC.wSwan,SRC.schon,SRC.bu,SRC.mlb,SRC.wFen,SRC.wGM,SRC.wQM,SRC.uoh,SRC.mikes,SRC.wReg];
+// red line + bonus paths (world coords)
+var TRAIL=[[-150,150],[-40,70],[120,40],[260,10],[400,-40],[520,0],[600,110],[650,160],[720,262],[900,190],[1040,90],[1180,110],[1250,230],[1300,335],[1500,345],[1600,240],[1720,175],[1830,250],[1930,430],[2010,480]];
+var BONUSPATH=[[[-40,70],[-200,90],[-300,70]],[[300,-40],[270,-200],[280,-330],[300,-440]],[[-520,330],[-700,420],[-860,490]]];
+var BOUNDS={x0:-1150,x1:2250,y0:-700,y1:740};
+/* ================= rendering primitives ================= */
+var C=0.8660254,S=0.5,INK="#1F2340";
+var cv=document.getElementById("game"),ctx=cv.getContext("2d");
+var W=0,H=0,DPR=1,Z=1,camX=0,camY=0,LW=1.6,TIME=0;
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function isoX(x,y){return (x-y)*C;}
+function isoY(x,y,z){return (x+y)*S-(z||0);}
+function scr(x,y,z){return [(isoX(x,y)-camX)*Z+W/2,(isoY(x,y,z)-camY)*Z+H/2];}
+function lp(x,y,z){return [(x-y)*C*Z,((x+y)*S-(z||0))*Z];}
+function path(pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();}
+function poly(pts,fill,noStroke){path(pts);ctx.fillStyle=fill;ctx.fill();if(!noStroke){ctx.lineWidth=LW;ctx.strokeStyle=INK;ctx.lineJoin="round";ctx.stroke();}}
+function box(dx,dy,dz,w,d,h,c,noStroke){
+  var x0=dx-w/2,x1=dx+w/2,y0=dy-d/2,y1=dy+d/2,z1=dz+h;
+  poly([lp(x0,y1,dz),lp(x1,y1,dz),lp(x1,y1,z1),lp(x0,y1,z1)],c[1],noStroke);
+  poly([lp(x1,y0,dz),lp(x1,y1,dz),lp(x1,y1,z1),lp(x1,y0,z1)],c[2],noStroke);
+  poly([lp(x0,y0,z1),lp(x1,y0,z1),lp(x1,y1,z1),lp(x0,y1,z1)],c[0],noStroke);
 }
-$("avatar").innerHTML='<svg viewBox="-48 -134 96 142">'+robotSVG()+'</svg>';
-$("introBot").innerHTML=robotSVG();
-$("doneBot").innerHTML=robotSVG();
-$("botLayer").innerHTML='<g id="mapBot"><g id="mapBotFace" transform="scale(.5)">'+robotSVG()+'</g></g>';
-var mapBot=$("mapBot"),mapBotFace=$("mapBotFace");
-function bots(){return document.querySelectorAll(".bot");}
-function unmood(c){var b=bots();for(var i=0;i<b.length;i++)b[i].classList.remove(c);}
-function mood(c,ms){var b=bots();for(var i=0;i<b.length;i++){b[i].classList.remove(c);void b[i].getBoundingClientRect();b[i].classList.add(c);} if(ms)setTimeout(function(){unmood(c);},ms);}
+function winL(x0,x1,y,z0,z1,cols,rows,col){var ww=(x1-x0)/cols,hh=(z1-z0)/rows;for(var c=0;c<cols;c++)for(var r=0;r<rows;r++){var a=x0+ww*(c+.28),b=x0+ww*(c+.72),zb=z0+hh*(r+.22),zt=z0+hh*(r+.78);poly([lp(a,y+.6,zb),lp(b,y+.6,zb),lp(b,y+.6,zt),lp(a,y+.6,zt)],col,true);}}
+function winR(y0,y1,x,z0,z1,cols,rows,col){var ww=(y1-y0)/cols,hh=(z1-z0)/rows;for(var c=0;c<cols;c++)for(var r=0;r<rows;r++){var a=y0+ww*(c+.28),b=y0+ww*(c+.72),zb=z0+hh*(r+.22),zt=z0+hh*(r+.78);poly([lp(x+.6,a,zb),lp(x+.6,b,zb),lp(x+.6,b,zt),lp(x+.6,a,zt)],col,true);}}
+function gableX(dx,dy,dz,w,d,rh,c){var x0=dx-w/2,x1=dx+w/2,y0=dy-d/2,y1=dy+d/2,zt=dz+rh;
+  poly([lp(x0,y0,dz),lp(x1,y0,dz),lp(x1,dy,zt),lp(x0,dy,zt)],c[2]);poly([lp(x0,y1,dz),lp(x1,y1,dz),lp(x1,dy,zt),lp(x0,dy,zt)],c[0]);poly([lp(x1,y0,dz),lp(x1,y1,dz),lp(x1,dy,zt)],c[1]);}
+function gableY(dx,dy,dz,w,d,rh,c){var x0=dx-w/2,x1=dx+w/2,y0=dy-d/2,y1=dy+d/2,zt=dz+rh;
+  poly([lp(x0,y0,dz),lp(x0,y1,dz),lp(dx,y1,zt),lp(dx,y0,zt)],c[2]);poly([lp(x1,y0,dz),lp(x1,y1,dz),lp(dx,y1,zt),lp(dx,y0,zt)],c[0]);poly([lp(x0,y1,dz),lp(x1,y1,dz),lp(dx,y1,zt)],c[1]);}
+function pyramid(dx,dy,dz,w,h,c){var a=w/2,ap=lp(dx,dy,dz+h);poly([lp(dx-a,dy+a,dz),lp(dx+a,dy+a,dz),ap],c[1]);poly([lp(dx+a,dy-a,dz),lp(dx+a,dy+a,dz),ap],c[2]);}
+function cyl(dx,dy,z0,z1,r,side,top){var a=lp(dx,dy,z0),b=lp(dx,dy,z1),rx=r*1.2247*Z,ry=r*.7071*Z;
+  ctx.beginPath();ctx.ellipse(a[0],a[1],rx,ry,0,0,Math.PI);ctx.lineTo(b[0]-rx,b[1]);ctx.ellipse(b[0],b[1],rx,ry,0,Math.PI,Math.PI*2);ctx.closePath();
+  ctx.fillStyle=side;ctx.fill();ctx.lineWidth=LW;ctx.strokeStyle=INK;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(b[0],b[1],rx,ry,0,0,Math.PI*2);ctx.fillStyle=top||side;ctx.fill();ctx.stroke();}
+function dome(dx,dy,dz,r,col,hi){var a=lp(dx,dy,dz),rx=r*1.2247*Z,ry=r*.7071*Z;
+  ctx.beginPath();ctx.ellipse(a[0],a[1],rx,ry,0,0,Math.PI);ctx.ellipse(a[0],a[1],rx,r*1.05*Z,0,Math.PI,Math.PI*2);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.lineWidth=LW;ctx.strokeStyle=INK;ctx.stroke();
+  if(hi){ctx.beginPath();ctx.ellipse(a[0]-rx*.35,a[1]-r*.55*Z,rx*.18,r*.28*Z,-.5,0,Math.PI*2);ctx.fillStyle=hi;ctx.fill();}}
+function ball(x,y,r,col){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=LW;ctx.strokeStyle=INK;ctx.stroke();}
+function rrect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function worldPoly(pts,fill,stroke,lw){ctx.beginPath();pts.forEach(function(p,i){var s=scr(p[0],p[1],p[2]||0);if(i)ctx.lineTo(s[0],s[1]);else ctx.moveTo(s[0],s[1]);});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=(lw||2)*Z;ctx.strokeStyle=stroke;ctx.stroke();}}
+function circlePts(cx,cy,rx,ry,n){var a=[];for(var i=0;i<n;i++){var t=i/n*Math.PI*2;a.push([cx+Math.cos(t)*rx,cy+Math.sin(t)*(ry||rx)]);}return a;}
+var PAL={
+ brick:["#DE8466","#BC5A43","#9C4433"],trim:["#FFF8EC","#ECE2CF","#D3C7B0"],granite:["#DCD8CF","#BEB9AF","#A39E94"],
+ gold:["#F6CF63","#E9B44C","#C8922E"],roof:["#6B5E5A","#4E4441","#3A312F"],green:["#47A062","#2E6B3F","#255A34"],
+ wood:["#E0A86E","#BD844F","#9C6A3C"],hedge:["#8CCB69","#62A048","#4D833A"],slate:["#98A0AF","#757D8E","#5C6373"],
+ clap:["#8A7D72","#6E6259","#5A4F48"],red:["#E05A5A","#C43C3C","#A32E2E"],cream:["#FFF6E6","#EFE2C9","#DCCBAE"],stone:["#C9C3B6","#ADA698","#958E80"]
+};
 
-/* path */
-var WAY=[[300,700,0],[372,650],[330,560,1],[392,600],[450,585,2],[486,528],[545,500,3],[612,450],[585,385,4],[645,330],[655,260,5],[622,196],[560,150,6]];
-function crSegs(p){var out=[];for(var i=0;i<p.length-1;i++){var p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
-  out.push(" C"+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+" "+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+" "+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+" "+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+" "+p2[0]+" "+p2[1]);}return out;}
-var bez=crSegs(WAY),segD=[],cur="M"+WAY[0][0]+" "+WAY[0][1];
-for(var i=0;i<bez.length;i++){cur+=bez[i];if(WAY[i+1].length===3){segD.push(cur);cur="M"+WAY[i+1][0]+" "+WAY[i+1][1];}}
-var fullD="M"+WAY[0][0]+" "+WAY[0][1]+bez.join("");
-var pathLayer=$("pathLayer");
-pathLayer.innerHTML='<path class="bonus-path" d="M300 700 Q225 725 150 700"/><path class="bonus-path" d="M330 560 Q280 530 232 556"/><path class="bonus-path" d="M150 700 Q90 750 62 812"/>'+
- '<path class="trail-base" d="'+fullD+'"/><path class="trail" d="'+fullD+'"/><path class="trail-bricks" d="'+fullD+'"/>'+
- segD.map(function(d,k){return '<path class="trail-done" data-seg="'+k+'" d="'+d+'" style="display:none"/><path id="seg'+k+'" d="'+d+'" fill="none" stroke="none"/>';}).join("");
-
-/* markers */
-var markerLayer=$("markerLayer");
-function addMarker(s,label,isBonus){
-  var g=document.createElementNS(NS,"g");
-  g.setAttribute("class","marker"+(isBonus?" bonusm":""));g.setAttribute("transform","translate("+s.x+" "+s.y+")");
-  g.setAttribute("tabindex","0");g.setAttribute("role","button");g.setAttribute("data-id",s.id);
-  g.innerHTML='<circle class="hit" r="58"/><circle class="ring" r="22"/>'+(isBonus?'<rect class="disc" x="-21" y="-21" width="42" height="42" rx="11"/>':'<circle class="disc" r="23"/>')+'<text>'+label+'</text>';
-  g.addEventListener("click",function(){tapStop(s.id);});
-  g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();tapStop(s.id);}});
-  markerLayer.appendChild(g);
-}
-STOPS.forEach(function(s,i){addMarker(s,String(i+1),false);});
-BONUS.forEach(function(s){addMarker(s,"★",true);});
-[["Boston Common",318,745],["State House",250,610],["Granary",478,575],["Old State House",576,474],["Faneuil Hall",462,350],["Paul Revere House",470,266],["Old North Church",392,136],["Acorn St",196,522],["Fenway Park",96,812]].forEach(function(l){
-  var t=document.createElementNS(NS,"text");t.setAttribute("class","map-label opt");t.setAttribute("x",l[1]);t.setAttribute("y",l[2]);t.textContent=l[0];$("illus").appendChild(t);});
-
-/* state */
-function blank(){return {started:false,cur:null,visited:[],trivia:{},lastMain:null,completed:false};}
-var S=blank();
-try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object"&&Array.isArray(o.visited)){S=Object.assign(blank(),o);}}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function visited(id){return S.visited.indexOf(id)>=0;}
-function mainCount(){return STOPS.filter(function(s){return visited(s.id);}).length;}
-function maxMain(){var m=-1;STOPS.forEach(function(s,i){if(visited(s.id))m=i;});return m;}
-
-/* typewriter */
-var sayEl=$("sayText"),bubble=$("bubble"),sayLive=$("sayLive"),tw={t:null,full:""};
-function typing(){return !!tw.t;}
-function say(txt){
-  clearInterval(tw.t);tw.t=null;tw.full=txt;sayLive.textContent=txt;
-  if(REDUCE){sayEl.textContent=txt;bubble.classList.remove("typing");return;}
-  var i=0;sayEl.textContent="";bubble.classList.add("typing");mood("talk");
-  tw.t=setInterval(function(){i+=1;sayEl.textContent=txt.slice(0,i);if(i>=txt.length)finishSay();},22);
-}
-function finishSay(){clearInterval(tw.t);tw.t=null;sayEl.textContent=tw.full;bubble.classList.remove("typing");unmood("talk");}
-bubble.addEventListener("click",finishSay);
-bubble.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();finishSay();}});
-
-/* movement */
-var START={x:255,y:770},pos={x:START.x,y:START.y},busy=false;
-function placeBot(x,y,face,lift){pos.x=x;pos.y=y;mapBot.setAttribute("transform","translate("+x.toFixed(1)+" "+(y-16-(lift||0)).toFixed(1)+")");
-  if(face)mapBotFace.setAttribute("transform","scale("+(face<0?-.5:.5)+" .5)");}
-function anim(dur,step,done){if(REDUCE){step(1);done();return;}var t0=null;
-  function f(ts){if(t0===null)t0=ts;var t=Math.min(1,(ts-t0)/dur);step(t);if(t<1)requestAnimationFrame(f);else done();}requestAnimationFrame(f);}
-function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
-function walkSeg(k,rev,done){
-  var p=$("seg"+k),L=p.getTotalLength(),dur=Math.max(900,L*6),hops=Math.max(3,Math.round(L/36)),last=null;mood("walking");
-  anim(dur,function(t){var e=ease(t),pt=p.getPointAtLength(rev?L*(1-e):L*e),dx=last?pt.x-last.x:0,face=dx>.3?1:(dx<-.3?-1:0);last=pt;
-    placeBot(pt.x,pt.y,face,Math.abs(Math.sin(e*Math.PI*hops))*10);},function(){unmood("walking");done();});
-}
-function hopTo(x,y,done){
-  var x0=pos.x,y0=pos.y,d=Math.hypot(x-x0,y-y0),h=Math.min(110,30+d*.3),dur=Math.max(700,d*3);mood("walking");
-  anim(dur,function(t){var e=ease(t);placeBot(x0+(x-x0)*e,y0+(y-y0)*e,x>=x0?1:-1,Math.sin(Math.PI*e)*h);},function(){unmood("walking");done();});
-}
-function travel(from,to,done){
-  var a=mainIndex(from),b=mainIndex(to),t=byId(to);
-  if(a>=0&&b>=0&&a!==b){var dir=b>a?1:-1,k=a;(function nx(){if(k===b){done();return;}walkSeg(dir>0?k:k-1,dir<0,function(){k+=dir;nx();});})();}
-  else hopTo(t.x,t.y,done);
+/* ================= the robot: Bruin ================= */
+function drawBruin(g,s,st){
+  // g: context translated to feet, s: px per unit
+  var face=st.face||1,blink=st.blink||1,wp=st.walk||0,hov=st.hover||0,t=st.t||0;
+  g.save();g.scale(s*face,s);g.lineJoin="round";g.lineCap="round";
+  var lw=2.2/1;g.lineWidth=lw;g.strokeStyle=INK;
+  function rr(x,y,w,h,r,f){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fillStyle=f;g.fill();g.stroke();}
+  // jetpack
+  rr(-19,-40,9,22,4,"#2EC4B6");rr(10,-40,9,22,4,"#2EC4B6");
+  if(hov>0){var fl=6+Math.sin(t*60)*2.5;[-14.5,14.5].forEach(function(x){g.beginPath();g.moveTo(x-3.5,-18);g.lineTo(x,-18+fl*hov+4);g.lineTo(x+3.5,-18);g.closePath();g.fillStyle="#FFB347";g.fill();g.beginPath();g.moveTo(x-1.8,-18);g.lineTo(x,-18+fl*hov*.55+2);g.lineTo(x+1.8,-18);g.closePath();g.fillStyle="#FFF1A8";g.fill();});}
+  // legs + skate-blade boots
+  var l1=Math.sin(wp)*3,l2=-l1;
+  rr(-11,-13+Math.min(0,l1),8,12,3,"#3A3F63");rr(3,-13+Math.min(0,l2),8,12,3,"#3A3F63");
+  g.beginPath();g.ellipse(-7,-1.5+Math.min(0,l1),7,3.6,0,0,Math.PI*2);g.fillStyle=INK;g.fill();
+  g.beginPath();g.ellipse(7,-1.5+Math.min(0,l2),7,3.6,0,0,Math.PI*2);g.fill();
+  g.strokeStyle="#C9D3DD";g.lineWidth=1.6;g.beginPath();g.moveTo(-13,1.8+Math.min(0,l1));g.lineTo(-1,1.8+Math.min(0,l1));g.lineTo(0,.4+Math.min(0,l1));g.moveTo(1,1.8+Math.min(0,l2));g.lineTo(13,1.8+Math.min(0,l2));g.lineTo(14,.4+Math.min(0,l2));g.stroke();
+  g.strokeStyle=INK;g.lineWidth=lw;
+  // arms
+  var sw=Math.sin(wp)*4,up=hov?-7:0;
+  g.lineWidth=4.5;g.beginPath();g.moveTo(-14,-31);g.quadraticCurveTo(-21,-27+up,-22,-19+sw+up);g.moveTo(14,-31);g.quadraticCurveTo(21,-27+up,22,-19-sw+up);g.stroke();g.lineWidth=lw;
+  g.beginPath();g.arc(-22,-18+sw+up,3.6,0,7);g.fillStyle="#FFF6E6";g.fill();g.stroke();
+  g.beginPath();g.arc(22,-18-sw+up,3.6,0,7);g.fill();g.stroke();
+  // body + puck emblem
+  rr(-15,-37,30,26,10,"#B23A48");
+  g.beginPath();g.ellipse(0,-22.5,7,3.2,0,0,Math.PI*2);g.fillStyle="#2B2F4A";g.fill();
+  g.beginPath();g.ellipse(0,-24.3,7,3.2,0,0,Math.PI*2);g.fillStyle="#454A6B";g.fill();g.lineWidth=1.2;g.stroke();g.lineWidth=lw;
+  // ears (round sensor ears)
+  g.beginPath();g.arc(-17,-64,7,0,7);g.fillStyle="#B23A48";g.fill();g.stroke();g.beginPath();g.arc(-17,-64,3.4,0,7);g.fillStyle="#FF9FB0";g.fill();
+  g.beginPath();g.arc(17,-64,7,0,7);g.fillStyle="#B23A48";g.fill();g.stroke();g.beginPath();g.arc(17,-64,3.4,0,7);g.fillStyle="#FF9FB0";g.fill();
+  // antenna
+  g.beginPath();g.moveTo(0,-66);g.lineTo(0,-74);g.stroke();
+  g.beginPath();g.arc(0,-77,3.8,0,7);g.fillStyle=st.glow?"#FFE27A":"#FFD25A";g.fill();g.stroke();
+  // head
+  rr(-22,-67,44,33,15,"#FFF6E6");
+  rr(-16,-61,32,22,9,"#BFEDE6");
+  // eyes
+  g.fillStyle=INK;var ey=-51,eh=4.8*blink;
+  g.beginPath();g.ellipse(-6.5+1.2,ey,3.4,Math.max(.5,eh),0,0,Math.PI*2);g.fill();
+  g.beginPath();g.ellipse(6.5+1.2,ey,3.4,Math.max(.5,eh),0,0,Math.PI*2);g.fill();
+  if(blink>.5){g.fillStyle="#fff";g.beginPath();g.arc(-5,ey-2,1.2,0,7);g.arc(8.4,ey-2,1.2,0,7);g.fill();}
+  g.fillStyle="#FF8FA3";g.beginPath();g.arc(-11,-43.5,2.6,0,7);g.arc(12,-43.5,2.6,0,7);g.fill();
+  g.lineWidth=2;g.beginPath();if(st.oh){g.arc(1,-43,2.2,0,7);g.stroke();}else{g.arc(1,-45,3.2,.2,Math.PI-.2);g.stroke();}
+  g.restore();
 }
 
-/* render */
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function renderShelf(pop){
-  var h='<span class="shelf-label">Badges</span>';
-  ALL.forEach(function(s,i){if(i===STOPS.length)h+='<span class="shelf-sep" aria-hidden="true"></span>';var bon=i>=STOPS.length,got=visited(s.id);
-    h+='<span class="slot'+(bon?' bonus':'')+(got?' got':'')+(got&&pop===s.id&&!REDUCE?' pop':'')+'" role="img" title="'+esc(got?s.badge:(bon?'Bonus badge':'Locked badge'))+'" aria-label="'+esc(got?s.badge+' badge earned':(bon?'Bonus badge':'Badge')+' for '+s.name+' not earned yet')+'">'+icon(s.icon)+'</span>';});
-  $("shelf").innerHTML=h;
+/* ================= collectible icons (unit ~ radius 10) ================= */
+function ic(g,name){
+  g.lineWidth=1.6;g.strokeStyle=INK;g.lineJoin="round";g.lineCap="round";
+  function f(c){g.fillStyle=c;g.fill();g.stroke();}
+  switch(name){
+   case "bell":case "cbell":g.beginPath();g.moveTo(-7,6);g.quadraticCurveTo(-7,-8,0,-9);g.quadraticCurveTo(7,-8,7,6);g.closePath();f(name==="bell"?"#E9B44C":"#C8922E");g.beginPath();g.arc(0,7.5,2.4,0,7);f("#8E6A2A");break;
+   case "button":g.beginPath();g.arc(0,0,9,0,7);f("#C43C3C");g.fillStyle=INK;[[-2.5,-2.5],[2.5,-2.5],[-2.5,2.5],[2.5,2.5]].forEach(function(p){g.beginPath();g.arc(p[0],p[1],1.3,0,7);g.fill();});break;
+   case "leaf":g.beginPath();g.moveTo(-8,7);g.quadraticCurveTo(-9,-8,8,-8);g.quadraticCurveTo(8,6,-8,7);g.closePath();f("#F6CF63");g.beginPath();g.moveTo(-6,5);g.lineTo(5,-5);g.stroke();break;
+   case "fish":g.beginPath();g.ellipse(-1,0,8,4.6,0,0,7);f("#7FA7C9");g.beginPath();g.moveTo(6,0);g.lineTo(11,-5);g.lineTo(11,5);g.closePath();f("#7FA7C9");g.fillStyle=INK;g.beginPath();g.arc(-5,-1,1.1,0,7);g.fill();break;
+   case "quill":case "feather":g.beginPath();g.moveTo(-7,9);g.quadraticCurveTo(-4,-6,8,-10);g.quadraticCurveTo(4,2,-7,9);g.closePath();f(name==="quill"?"#F3EBDD":"#FFFFFF");g.beginPath();g.moveTo(-8,10);g.lineTo(5,-6);g.stroke();break;
+   case "stone":case "cobble":g.beginPath();g.moveTo(-8,8);g.lineTo(-8,-2);g.quadraticCurveTo(0,-12,8,-2);g.lineTo(8,8);g.closePath();if(name==="cobble"){g.beginPath();g.ellipse(0,1,9,7,0,0,7);}f("#B9B4A7");if(name==="stone"){g.beginPath();g.arc(0,0,2.4,0,7);f("#fff");g.beginPath();g.moveTo(-2,0);g.quadraticCurveTo(-6,-4,-7,1);g.moveTo(2,0);g.quadraticCurveTo(6,-4,7,1);g.stroke();}break;
+   case "lion":g.beginPath();g.arc(0,1,9,0,7);f("#E9B44C");g.beginPath();g.arc(0,2,5.5,0,7);f("#FFD98A");g.fillStyle=INK;g.beginPath();g.arc(-2,1,1,0,7);g.arc(2,1,1,0,7);g.fill();g.beginPath();g.moveTo(-6,-7);g.lineTo(-3,-11);g.lineTo(0,-8);g.lineTo(3,-11);g.lineTo(6,-7);g.closePath();f("#E9B44C");break;
+   case "star":g.beginPath();g.arc(0,0,9,0,7);f("#8C93A3");g.beginPath();for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,r=i%2?2.8:6.5;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();f("#FFF4E0");break;
+   case "scroll":case "plaque":if(name==="scroll"){g.beginPath();g.rect(-7,-8,14,16);f("#F3E3BF");g.beginPath();g.ellipse(0,-8,8,2.4,0,0,7);f("#E2CC9C");g.beginPath();g.ellipse(0,8,8,2.4,0,0,7);f("#E2CC9C");}else{rrect(-9,-6,18,12,3);f("#2F6B45");g.fillStyle="#FFF4E0";g.fillRect(-6,-2,12,1.6);g.fillRect(-6,1.5,8,1.6);}break;
+   case "hopper":g.beginPath();g.ellipse(-1,1,7,3.4,0,0,7);f("#E9B44C");g.beginPath();g.arc(7,-1,3,0,7);f("#E9B44C");g.beginPath();g.moveTo(-4,4);g.lineTo(-7,9);g.moveTo(1,4);g.lineTo(0,9);g.moveTo(4,3);g.lineTo(8,8);g.moveTo(8,-4);g.quadraticCurveTo(10,-9,13,-10);g.stroke();break;
+   case "shell":g.beginPath();g.moveTo(-9,4);g.quadraticCurveTo(0,-12,9,4);g.quadraticCurveTo(0,8,-9,4);g.closePath();f("#E6DCCF");g.beginPath();g.moveTo(0,6);g.lineTo(0,-5);g.moveTo(-4,5);g.lineTo(-2,-4);g.moveTo(4,5);g.lineTo(2,-4);g.stroke();break;
+   case "key":g.beginPath();g.arc(-5,0,4.5,0,7);f("#E9B44C");g.beginPath();g.rect(-1,-1.6,11,3.2);f("#E9B44C");g.beginPath();g.rect(6,1.4,2,3);f("#E9B44C");break;
+   case "pastry":g.save();g.rotate(-.5);rrect(-10,-4,20,8,4);f("#E0A86E");g.beginPath();g.ellipse(-9,0,2.4,3.4,0,0,7);f("#FFF6E6");g.beginPath();g.ellipse(9,0,2.4,3.4,0,0,7);f("#FFF6E6");g.restore();break;
+   case "lantern":rrect(-5,-8,10,15,3);f("#FFD25A");g.beginPath();g.moveTo(-6,-8);g.lineTo(6,-8);g.moveTo(0,-8);g.lineTo(0,-11);g.moveTo(-6,7);g.lineTo(6,7);g.stroke();g.beginPath();g.arc(0,-.5,2.4,0,7);g.fillStyle="#fff";g.fill();break;
+   case "candy":g.beginPath();g.moveTo(-5,0);g.lineTo(-10,-5);g.lineTo(-10,5);g.closePath();f("#FF8FA3");g.beginPath();g.moveTo(5,0);g.lineTo(10,-5);g.lineTo(10,5);g.closePath();f("#FF8FA3");g.beginPath();g.arc(0,0,5.5,0,7);f("#C43C3C");break;
+   case "duck":g.beginPath();g.ellipse(-1,3,8,5,0,0,7);f("#E9B44C");g.beginPath();g.arc(5,-4,4.2,0,7);f("#E9B44C");g.beginPath();g.moveTo(8.5,-4);g.lineTo(12,-3);g.lineTo(8.5,-1.5);g.closePath();f("#F08A24");g.fillStyle=INK;g.beginPath();g.arc(6,-5,.9,0,7);g.fill();break;
+   case "camera":rrect(-9,-5,18,12,3);f("#454A6B");g.beginPath();g.arc(0,1,4,0,7);f("#BFEDE6");g.beginPath();g.rect(-4,-8,6,3);f("#454A6B");break;
+   case "ball":g.beginPath();g.arc(0,0,8.5,0,7);f("#FFFFFF");g.strokeStyle="#C43C3C";g.beginPath();g.arc(-11,0,8,-.8,.8);g.stroke();g.beginPath();g.arc(11,0,8,Math.PI-.8,Math.PI+.8);g.stroke();break;
+   case "paint":g.beginPath();g.rect(-7,-6,14,14);f("#2E6B3F");g.beginPath();g.ellipse(0,-6,7,2.4,0,0,7);f("#47A062");g.beginPath();g.arc(0,-8,7,Math.PI,0);g.stroke();break;
+  }
 }
-function renderProgress(){var n=mainCount();$("progText").textContent=n+"/7";$("progText").setAttribute("aria-label",n+" of 7 stops visited");$("barFill").style.width=(n/7*100)+"%";}
-function renderMarkers(){
-  var mx=maxMain();
-  markerLayer.querySelectorAll(".marker").forEach(function(g){
-    var id=g.getAttribute("data-id"),s=byId(id),mi=mainIndex(id),locked=!S.started?(mi!==0):(mi>=0&&mi>mx+1);
-    g.classList.toggle("visited",visited(id));g.classList.toggle("current",S.cur===id);g.classList.toggle("locked",locked);
-    g.setAttribute("aria-label",(mi>=0?"Stop "+(mi+1)+": ":"Bonus: ")+s.name+(visited(id)?", visited":"")+(locked?", locked":"")+(S.cur===id?", you are here":""));
-    g.setAttribute("aria-disabled",locked?"true":"false");
-  });
-  pathLayer.querySelectorAll(".trail-done").forEach(function(p){p.style.display=(+p.getAttribute("data-seg")<mx)?"":"none";});
-}
-function renderCard(){
-  var c=$("card"),s=S.cur?byId(S.cur):null;
-  if(!s){c.innerHTML='<span class="kicker">Ready when you are</span><h2>The Freedom Trail, robot-style</h2><p style="margin:0">Press <b>Start</b> and Beanie will hop to stop 1, Boston Common. Then just follow the red line on the map.</p>';renderTrivia();return;}
-  var mi=mainIndex(s.id);
-  c.innerHTML='<span class="kicker">'+(mi>=0?'Stop '+(mi+1)+' of 7':'Bonus side quest')+'</span><h2>'+esc(s.name)+'</h2>'+
-   '<div class="badge-earned">'+icon(s.icon)+'<span>Badge earned: '+esc(s.badge)+'</span></div>'+
-   '<ul class="facts">'+s.facts.map(function(f){return '<li>'+esc(f)+'</li>';}).join("")+'</ul>'+
-   '<div class="meta"><div class="chip"><span class="em" aria-hidden="true">🚶</span><span>'+esc(s.walk)+'<br><span class="est">'+(mi>=0?'Approximate walking time, totaled from The Freedom Trail Foundation’s per-site distances.':'Approximate walking time, a rough estimate from map distance.')+'</span></span></div>'+
-   (s.food?'<div class="chip"><span class="em" aria-hidden="true">🍴</span><span><b>Snack tip:</b> '+s.food+'</span></div>':'')+
-   '</div><a class="learn" href="'+s.learn+'" target="_blank" rel="noopener">Learn more about '+esc(s.name)+' ↗</a>';
-  renderTrivia();
-}
-function renderTrivia(){
-  var box=$("trivia"),s=S.cur?byId(S.cur):null;
-  if(!s){box.hidden=true;box.innerHTML="";return;}
-  box.hidden=false;var ans=S.trivia[s.id];
-  var h='<h3>❓ Optional trivia</h3><p class="q">'+esc(s.q)+'</p><div class="opts" role="group" aria-label="Answer choices">';
-  s.opts.forEach(function(o,i){var cls="opt";if(ans!==undefined){if(i===s.a)cls+=" right";else if(i===ans)cls+=" wrong";}
-    h+='<button type="button" class="'+cls+'" data-i="'+i+'"'+(ans!==undefined?' disabled':'')+'>'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>';});
-  h+='</div>';
-  if(ans!==undefined)h+='<p class="verdict '+(ans===s.a?'ok':'no')+'">'+(ans===s.a?'✅ Correct! ':'❌ Not quite. ')+esc(s.why)+'</p>';
-  box.innerHTML=h;
-  box.querySelectorAll(".opt").forEach(function(b){b.addEventListener("click",function(){answer(s,+b.getAttribute("data-i"));});});
-}
-function pick(a){return a[Math.floor(Math.random()*a.length)];}
-function answer(s,i){
-  if(S.trivia[s.id]!==undefined)return;S.trivia[s.id]=i;save();renderTrivia();
-  if(i===s.a){mood("happy",1600);confetti(26);say(pick(["Ding ding ding! My circuits are glowing.","Correct! Somebody get this human a cannoli.","Nailed it! You're basically a historian now."])+" "+s.why);}
-  else{mood("oops",1000);say(pick(["Bzzt! Close, but my sensors say no.","Oops! Even robots mix this one up.","Beep-boop… not quite!"])+" "+s.why);}
-}
-function renderBonus(){
-  var l=$("bonusList");
-  l.innerHTML=BONUS.map(function(b){var here=S.cur===b.id;return '<div class="bonus-item">'+icon(b.icon)+'<div class="t"><b>'+esc(b.name)+(visited(b.id)?' ✓':'')+'</b><span>'+esc(b.walk)+'</span></div><button class="btn green" type="button" data-b="'+b.id+'"'+(here||busy?' disabled':'')+' aria-label="'+(here?'You are at ':'Visit ')+esc(b.name)+'">'+(here?'Here!':'Visit')+'</button></div>';}).join("");
-  l.querySelectorAll("button").forEach(function(btn){btn.addEventListener("click",function(){tapStop(btn.getAttribute("data-b"));});});
-}
-function renderNav(){
-  var p=$("prevBtn"),n=$("nextBtn"),mi=S.cur?mainIndex(S.cur):-2;
-  if(!S.cur){p.disabled=true;n.textContent=S.started?"Go to stop 1 ▶":"Start the tour ▶";}
-  else if(mi<0){p.disabled=busy;n.textContent="Back to the trail ▶";}
-  else if(mi===6){p.disabled=busy;n.textContent="Finish the trail 🎉";}
-  else{p.disabled=busy||mi===0;n.textContent="Next: "+STOPS[mi+1].name.replace(" & Quincy Market","")+" ▶";}
-  n.disabled=busy;
-}
-function renderAll(pop){renderShelf(pop);renderProgress();renderMarkers();renderCard();renderBonus();renderNav();}
-$("sourceList").innerHTML=SOURCES.map(function(s){return '<li><a href="'+s[1]+'" target="_blank" rel="noopener">'+esc(s[0])+'</a></li>';}).join("");
+/* ================= world ================= */
+var OBJS=[],SOLIDS=[],COLLECT=[],SIGNS=[],LANDMARKS={},PARTS=[],DECALS=[],WATER=[];
+function Bx(x0,y0,x1,y1,h){return {t:"b",x0:x0,y0:y0,x1:x1,y1:y1,h:h};}
+function Ci(x,y,r,h){return {t:"c",x:x,y:y,r:r,h:h};}
+function add(o){o.wig=0;o.rt=0;o.ph=Math.random()*6.28;o.solids=o.solids||[];o.solids.forEach(function(s){s.o=o;SOLIDS.push(s);});OBJS.push(o);if(o.lm)LANDMARKS[o.lm]=o;return o;}
+function bxs(x,y,w,d,h){return Bx(x-w/2,y-d/2,x+w/2,y+d/2,h);}
+var uid=0;function id(p){return p+"-"+(uid++);}
+function tree(x,y,s){return add({id:id("tree"),type:"tree",x:x,y:y,s:s||1,hw:30*(s||1),hh:96*(s||1),solids:[Ci(x,y,13*(s||1),95*(s||1))],snd:"rustle"});}
+function lamp(x,y,lit){return add({id:id("lamp"),type:"lamp",x:x,y:y,lit:!!lit,hw:12,hh:84,solids:[Ci(x,y,6,80)],snd:"ting"});}
+function bench(x,y){return add({id:id("bench"),type:"bench",x:x,y:y,hw:30,hh:26,solids:[bxs(x,y,50,18,14)],snd:"boing"});}
+function hedge(x,y,w,d,h){return add({id:id("hedge"),type:"hedge",x:x,y:y,w:w,d:d,h:h,hw:w*.8,hh:h+16,solids:[bxs(x,y,w,d,h)],snd:"rustle"});}
+function crate(x,y,h,kind){return add({id:id("crate"),type:"crate",x:x,y:y,h:h,kind:kind||"wood",hw:30,hh:h+14,solids:[bxs(x,y,44,44,h)],snd:"knock"});}
+function tomb(x,y,h){return add({id:id("tomb"),type:"tomb",x:x,y:y,h:h,hw:16,hh:h+14,solids:[bxs(x,y,24,9,h)],snd:"ooo"});}
+function wall(x0,y0,x1,y1,h){var o=add({id:id("wall"),type:"wall",x:(x0+x1)/2,y:(y0+y1)/2,bx:[x0,y0,x1,y1],h:h,hw:Math.max(x1-x0,y1-y0)*.6,hh:h+10,solids:[Bx(x0,y0,x1,y1,h)],snd:"knock"});return o;}
+function flowers(x,y,c){return add({id:id("flowers"),type:"flowers",x:x,y:y,c:c||"#FF8FA3",hw:20,hh:20,snd:"twinkle"});}
+function sign(x,y,disc,kind){var o=add({id:"sign-"+disc,type:"signpost",x:x,y:y,disc:disc,hw:kind==="info"?40:22,hh:kind==="info"?72:62,solids:[Ci(x,y,7,kind==="info"?60:55)],snd:"ting"});SIGNS.push(o);return o;}
+function collect(disc,x,y,z){var o=add({id:"c-"+disc,type:"collect",disc:disc,x:x,y:y,z:z,hw:16,hh:z+16,snd:"twinkle"});COLLECT.push(o);return o;}
+function decal(f){DECALS.push(f);}
+// ground patches
+decal(function(){worldPoly(circlePts(0,0,250,230,40),"#A9D58A","#86BC6A",3);});
+decal(function(){worldPoly(circlePts(-450,170,255,240,40),"#B4DC93","#86BC6A",3);});
+decal(function(){worldPoly([[-1080,470],[-780,470],[-780,740],[-1080,740]],"#9ED07A","#78B058",3);worldPoly([[-930,560],[-860,630],[-930,700],[-1000,630]],"#D9B27E","#B98F5A",2);});
+decal(function(){worldPoly([[200,-610],[460,-610],[460,-470],[200,-470]],"#D6CCB8",null);var t=TIME;for(var i=0;i<14;i++)for(var j=0;j<4;j++){var p=scr(210+i*18+(j%2)*9,-545+j*18,0);ctx.beginPath();ctx.ellipse(p[0],p[1],6*Z,3.4*Z,0,0,7);ctx.fillStyle=(i+j)%3?"#B7AE9C":"#A79E8B";ctx.fill();}});
+decal(function(){var p=scr(1120,120,0);ctx.beginPath();ctx.ellipse(p[0],p[1],34*1.2247*Z,34*.7071*Z,0,0,7);ctx.fillStyle="#A79E8B";ctx.fill();ctx.lineWidth=2*Z;ctx.strokeStyle="#7E7666";ctx.stroke();});
+// water: Public Garden lagoon (ellipse) with island
+WATER.push({x:-470,y:170,rx:150,ry:110,island:30});
+decal(function(){var w=WATER[0];worldPoly(circlePts(w.x,w.y,w.rx+8,w.ry+8,36),"#7FB062");worldPoly(circlePts(w.x,w.y,w.rx,w.ry,36),"#8FCBE6","#5DA6C9",2);
+  for(var k=0;k<3;k++){var a=TIME*.6+k*2.1;var p=scr(w.x+Math.cos(a)*w.rx*.6,w.y+Math.sin(a*1.3)*w.ry*.6,0);ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=2*Z;ctx.beginPath();ctx.arc(p[0],p[1],8*Z,Math.PI*1.1,Math.PI*1.9);ctx.stroke();}
+  worldPoly(circlePts(w.x,w.y,w.island,w.island,20),"#A9D58A","#6E9F52",2);});
 
-/* actions */
-function arrive(id){
-  var first=!visited(id);if(first)S.visited.push(id);
-  S.cur=id;if(mainIndex(id)>=0)S.lastMain=id;save();busy=false;renderAll(first?id:null);
-  var s=byId(id);say((first?"":"Welcome back! ")+s.line);if(first)mood("happy",1500);
-  $("panel").scrollTop=0;
+/* ---- Area 1: Boston Common ---- */
+[[-150,-120,1],[-200,30,.9],[150,-160,1.1],[210,90,1],[-60,-200,1],[70,190,.9],[-230,-60,.85],[180,-40,.8]].forEach(function(a){tree(a[0],a[1],a[2]);});
+var COW=add({id:"cow",type:"cow",x:60,y:-90,hw:28,hh:42,solids:[Ci(60,-90,22,28)],snd:"moo"});
+bench(-90,-60);flowers(-30,-140);flowers(120,150,"#FFD25A");
+add({id:"lm-common",type:"bigsign",lm:"common",x:40,y:-20,title:["BOSTON COMMON","est. 1634"],hw:44,hh:76,solids:[Ci(40,-20,16,64)],snd:"moo"});
+sign(-110,190,"welcome","info");sign(250,-70,"tip-1");sign(-230,130,"tip-g");
+collect("common-bell",60,-90,54);collect("common-button",-90,-60,125);
+/* ---- Area 2: State House ---- */
+add({id:"lm-statehouse",type:"statehouse",lm:"statehouse",x:400,y:-150,hw:120,hh:190,big:1,solids:[Bx(310,-205,490,-95,70)],snd:"shine"});
+add({id:"steps",type:"steps",x:400,y:-80,hw:50,hh:16,solids:[bxs(400,-80,90,26,10)],snd:"knock"});
+hedge(525,-120,40,34,30);add({id:"pillar",type:"pillar",x:568,y:-120,hw:20,hh:72,solids:[bxs(568,-120,30,30,62)],snd:"knock"});
+tree(200,-260,.9);tree(540,-250,1);lamp(300,-50);lamp(500,-40);
+collect("sh-leaf",568,-120,142);collect("sh-cod",380,-250,22);
+sign(560,-10,"tip-2");sign(300,-400,"tip-a");
+/* ---- Area 3: Granary ---- */
+wall(660,54,860,66,20);wall(660,234,860,246,20);wall(854,60,866,240,20);wall(654,60,666,128,20);wall(654,172,666,240,20);
+add({id:"lm-granary",type:"obelisk",lm:"granary",x:770,y:150,hw:22,hh:130,solids:[bxs(770,150,24,24,104)],snd:"ooo"});
+tomb(715,100,26);tomb(715,205,24);tomb(822,100,34);tomb(822,205,28);tomb(835,150,22);tomb(740,170,18);
+collect("gr-quill",822,100,56);collect("gr-stone",842,226,18);
+tree(700,10,.9);tree(900,40,1);sign(890,280,"tip-3");
+/* ---- Area 4: Old State House ---- */
+add({id:"lm-oldstatehouse",type:"oldstatehouse",lm:"oldstatehouse",x:1110,y:10,hw:85,hh:200,big:1,solids:[Bx(1050,-35,1170,55,80)],snd:"bell1"});
+crate(1240,40,36);crate(1240,-6,72);crate(1240,-52,108);
+collect("osh-lion",1240,-52,178);collect("osh-star",1120,120,22);
+lamp(1000,90);lamp(1200,120);sign(1170,175,"tip-4");tree(980,-80,.9);
+/* ---- Area 5: Faneuil Hall + Quincy Market ---- */
+add({id:"lm-faneuil",type:"faneuil",lm:"faneuil",x:1380,y:240,hw:100,hh:175,big:1,solids:[Bx(1300,195,1460,285,70)],snd:"spin"});
+add({id:"quincy",type:"quincy",x:1400,y:430,hw:150,hh:110,big:1,solids:[Bx(1270,395,1530,465,46)],snd:"bustle"});
+add({id:"cart",type:"cart",x:1200,y:345,hw:30,hh:56,solids:[bxs(1200,345,46,28,30)],snd:"knock"});
+collect("fh-scroll",1200,345,52);collect("fh-hopper",1360,345,92);collect("fh-food",1565,440,20);
+lamp(1290,180);lamp(1480,180);sign(1585,185,"tip-5");flowers(1560,520,"#FFD25A");
+/* ---- Area 6: Paul Revere House ---- */
+add({id:"lm-revere",type:"revere",lm:"revere",x:1700,y:80,hw:70,hh:135,big:1,solids:[Bx(1650,40,1750,120,50)],snd:"knock2"});
+hedge(1795,60,30,54,28);add({id:"cafe",type:"cafe",x:1645,y:305,hw:30,hh:80,solids:[Ci(1645,305,16,26)],snd:"clink"});
+collect("pr-key",1795,60,50);collect("pr-sign",1700,-12,20);collect("pr-food",1645,305,48);
+sign(1805,190,"tip-6");tree(1600,20,.9);lamp(1760,200);
+/* ---- Area 7: Old North Church ---- */
+add({id:"lm-oldnorth",type:"oldnorth",lm:"oldnorth",x:2000,y:300,hw:90,hh:345,big:1,solids:[Bx(1955,230,2045,370,90),Bx(1975,370,2025,420,180)],snd:"bell2"});
+crate(2100,330,36,"brick");crate(2100,284,72,"brick");
+add({id:"clough",type:"clough",x:2120,y:190,hw:36,hh:70,big:1,solids:[Bx(2095,170,2145,210,40)],snd:"knock"});
+collect("on-lantern",2100,284,152);collect("on-bell",1985,185,22);collect("on-food",2125,236,20);
+sign(2070,505,"tip-7");tree(1880,180,.9);
+/* ---- Bonus: Public Garden ---- */
+add({id:"lm-garden",type:"bigsign",lm:"garden",x:-300,y:40,title:["PUBLIC GARDEN","est. 1837"],hw:44,hh:76,solids:[Ci(-300,40,16,64)],snd:"quack"});
+var DUCKS=[];for(var di=0;di<9;di++){DUCKS.push(add({id:"duck-"+di,type:"duck",mom:di===0,x:-420+di*20+(di?6:0),y:330+di*2,hw:di?9:14,hh:di?16:26,solids:[Ci(-420+di*20+(di?6:0),330+di*2,di?7:11,di?10:16)],snd:"quack"}));}
+var SWANS=[add({id:"swan-0",type:"swan",x:0,y:0,a:0,hw:24,hh:34,snd:"honk"}),add({id:"swan-1",type:"swan",x:0,y:0,a:Math.PI,hw:24,hh:34,snd:"honk"})];
+collect("pg-feather",-470,170,22);collect("pg-duck",-232,350,22);
+[[-650,90,1],[-600,-30,.9],[-330,-50,.8],[-640,300,.9]].forEach(function(a){tree(a[0],a[1],a[2]);});flowers(-560,330);flowers(-300,270,"#C9A7FF");flowers(-350,-10,"#FFD25A");
+/* ---- Bonus: Acorn Street ---- */
+add({id:"lm-acorn",type:"rowhouses",lm:"acorn",x:330,y:-585,hw:150,hh:130,big:1,solids:[Bx(200,-610,460,-560,95)],snd:"ting"});
+var GASLAMPS=[lamp(220,-468),lamp(330,-468),lamp(440,-468)];
+add({id:"stoop1",type:"stoop",x:245,y:-548,hw:16,hh:24,solids:[bxs(245,-548,24,18,18)],snd:"knock"});add({id:"stoop2",type:"stoop",x:420,y:-548,hw:16,hh:24,solids:[bxs(420,-548,24,18,18)],snd:"knock"});
+collect("ac-camera",420,-548,40);collect("ac-stone",300,-515,16);
+/* ---- Bonus: Fenway ---- */
+add({id:"lm-fenway",type:"greenwall",lm:"fenway",x:-930,y:453,hw:150,hh:130,big:1,solids:[Bx(-1060,440,-800,466,110)],snd:"crack"});
+add({id:"mound",type:"mound",x:-930,y:630,hw:26,hh:14,solids:[Ci(-930,630,22,10)],snd:"boing"});
+collect("fw-ball",-930,630,112);collect("fw-paint",-930,400,20);
+sign(-720,470,"tip-f");
+/* ambient birds + clouds */
+var BIRDS=[];for(var bi=0;bi<7;bi++)BIRDS.push({x:-900+bi*480,y:-300+((bi*173)%700),z:230+(bi%3)*30,v:60+(bi%3)*14,ph:bi});
+var CLOUDS=[];for(var ci=0;ci<6;ci++)CLOUDS.push({x:Math.random(),y:.06+ci*.07,s:.7+Math.random()*.7,v:.004+Math.random()*.004});
+/* ================= object drawers (origin = object base on screen) ================= */
+function txt(s,x,y,size,col,stroke){ctx.font="700 "+size+"px Fredoka, 'Trebuchet MS', sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";if(stroke){ctx.lineWidth=3;ctx.strokeStyle=stroke;ctx.strokeText(s,x,y);}ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function shadow(rx){ctx.beginPath();ctx.ellipse(0,0,rx*1.2247*Z,rx*.7071*Z,0,0,7);ctx.fillStyle="rgba(31,35,64,.16)";ctx.fill();}
+var D={};
+D.tree=function(o,t){var s=o.s,sw=REDUCE?0:Math.sin(t*1.4+o.ph)*2*s+(o.wig*Math.sin(t*30)*6);shadow(28*s);cyl(0,0,0,34*s,5*s,"#9C6A3C","#B9824E");
+  var c1=lp(sw*.5,sw*-.5,50*s),c2=lp(-8*s+sw,4*s-sw,68*s),c3=lp(9*s+sw,-6*s-sw,82*s);ball(c1[0],c1[1],25*s*Z,"#5E9B45");ball(c2[0],c2[1],20*s*Z,"#6FAE52");ball(c3[0],c3[1],15*s*Z,"#86C266");
+  ctx.beginPath();ctx.arc(c3[0]-5*Z*s,c3[1]-5*Z*s,4*Z*s,0,7);ctx.fillStyle="rgba(255,255,255,.35)";ctx.fill();};
+D.lamp=function(o,t){shadow(8);cyl(0,0,0,64,2.6,"#2B2F4A");box(0,0,64,11,11,12,o.lit?["#FFF1A8","#FFE27A","#F6CF63"]:["#5C6373","#454A6B","#3A3F63"]);
+  if(o.lit){var p=lp(0,0,70);var g=ctx.createRadialGradient(p[0],p[1],2,p[0],p[1],34*Z);g.addColorStop(0,"rgba(255,226,122,.7)");g.addColorStop(1,"rgba(255,226,122,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],34*Z,0,7);ctx.fill();}
+  pyramid(0,0,76,13,8,PAL.slate);};
+D.bench=function(o){shadow(26);box(0,0,0,50,18,14,PAL.wood);box(0,-8,14,50,4,14,PAL.wood);};
+D.hedge=function(o){shadow(o.w*.6);box(0,0,0,o.w,o.d,o.h,PAL.hedge);var p=lp(-o.w/4,0,o.h),q=lp(o.w/4,0,o.h);ball(p[0],p[1],6*Z,"#8CCB69");ball(q[0],q[1],5*Z,"#9BD67A");};
+D.pillar=function(o){shadow(18);box(0,0,0,30,30,62,PAL.trim);box(0,0,62,36,36,6,PAL.granite);};
+D.steps=function(){box(0,0,0,90,26,5,PAL.granite);box(0,-6,5,80,14,5,PAL.granite);};
+D.crate=function(o){if(o.kind==="brick"){box(0,0,0,44,44,o.h,PAL.brick);for(var z=12;z<o.h;z+=12){var a=lp(-22,22,z),b=lp(22,22,z),c=lp(22,-22,z);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.strokeStyle="rgba(31,35,64,.25)";ctx.lineWidth=1;ctx.stroke();}return;}
+  for(var zz=0;zz<o.h;zz+=36){box(0,0,zz,44,44,36,PAL.wood);var a2=lp(-22,22,zz+2),b2=lp(22,22,zz+34);ctx.beginPath();ctx.moveTo(a2[0],a2[1]);ctx.lineTo(b2[0],b2[1]);ctx.strokeStyle="rgba(31,35,64,.35)";ctx.lineWidth=1.5;ctx.stroke();}};
+D.tomb=function(o,t){var w=o.rt>0&&!REDUCE?Math.sin(t*30)*.12*o.rt:0;ctx.rotate(w);box(0,0,0,24,9,o.h,PAL.slate);var p=lp(0,4.5,o.h);ctx.beginPath();ctx.ellipse(p[0],p[1]+1,12*Z*.9,6*Z,0,Math.PI,0);ctx.fillStyle="#757D8E";ctx.fill();ctx.lineWidth=LW;ctx.strokeStyle=INK;ctx.stroke();var c=lp(0,4.6,o.h*.6);ctx.beginPath();ctx.arc(c[0],c[1],2.4*Z,0,7);ctx.fillStyle="#DCD8CF";ctx.fill();};
+D.wall=function(o){var b=o.bx,w=b[2]-b[0],d=b[3]-b[1];box((b[0]+b[2])/2-o.x,(b[1]+b[3])/2-o.y,0,w,d,o.h,PAL.brick);ctx.strokeStyle=INK;ctx.lineWidth=1.4*Z;var n=Math.max(w,d)/16|0;for(var i=0;i<=n;i++){var x=w>d?b[0]-o.x+i*16:(b[0]+b[2])/2-o.x,y=w>d?(b[1]+b[3])/2-o.y:b[1]-o.y+i*16;var p=lp(x,y,o.h),q=lp(x,y,o.h+16);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}};
+D.flowers=function(o,t){var b=REDUCE?0:Math.sin(t*3+o.ph)*1.5+o.wig*Math.sin(t*25)*5;for(var i=0;i<5;i++){var p=lp(Math.cos(i*1.3)*10,Math.sin(i*1.3)*10,0);ctx.strokeStyle="#4D833A";ctx.lineWidth=2*Z;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+b*Z,p[1]-12*Z);ctx.stroke();ball(p[0]+b*Z,p[1]-13*Z,4*Z,i%2?o.c:"#FFF6E6");}};
+D.bigsign=function(o,t){shadow(30);cyl(-26,0,0,40,2.5,"#9C6A3C");cyl(26,0,0,40,2.5,"#9C6A3C");var h=o.rt>0&&!REDUCE?Math.abs(Math.sin(t*14))*8*o.rt:0;box(0,0,30+h,84,6,34,o.lm==="garden"?PAL.green:PAL.brick);var p=lp(0,3,47+h);txt(o.title[0],p[0],p[1]-6*Z,Math.max(9,11*Z),"#FFF6E6");txt(o.title[1],p[0],p[1]+7*Z,Math.max(8,9.5*Z),"#FFE7A8");};
+D.signpost=function(o,t){var d=DMAP[o.disc],seen=ST.disc[o.disc];shadow(12);cyl(0,0,0,46,2.6,"#9C6A3C");var b=REDUCE?0:Math.sin(t*2+o.ph)*2;
+  var p=lp(0,0,50+b);ctx.save();ctx.translate(p[0],p[1]);var w=34*Z,h=16*Z;ctx.beginPath();ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2-6*Z,-h/2);ctx.lineTo(w/2+4*Z,0);ctx.lineTo(w/2-6*Z,h/2);ctx.lineTo(-w/2,h/2);ctx.closePath();ctx.fillStyle=seen?"#E9DFCC":"#FFD25A";ctx.fill();ctx.lineWidth=LW;ctx.strokeStyle=INK;ctx.stroke();
+  txt(d.kind==="info"?"START":"WALK",-2*Z,0,Math.max(7,8*Z),INK);ctx.restore();};
+D.cow=function(o,t){var hop=o.rt>0&&!REDUCE?Math.abs(Math.sin(t*12))*14*o.rt:0;shadow(24);ctx.translate(0,-hop*Z);var s=Z;ctx.save();ctx.scale(s,s);
+  ctx.lineWidth=2;ctx.strokeStyle=INK;ctx.fillStyle="#FFFFFF";rrect(-22,-30,40,20,9);ctx.fill();ctx.stroke();ctx.fillStyle=INK;ctx.beginPath();ctx.ellipse(-8,-23,6,4,0,0,7);ctx.ellipse(8,-16,4,3,0,0,7);ctx.fill();
+  [-16,-6,6,13].forEach(function(x){ctx.beginPath();ctx.moveTo(x,-11);ctx.lineTo(x,0);ctx.stroke();});
+  ctx.fillStyle="#fff";rrect(14,-40,16,15,6);ctx.fill();ctx.stroke();ctx.fillStyle="#F8B8C4";rrect(17,-31,14,8,4);ctx.fill();ctx.stroke();ctx.fillStyle=INK;ctx.beginPath();ctx.arc(19,-35,1.4,0,7);ctx.arc(26,-35,1.4,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(15,-39);ctx.lineTo(11,-43);ctx.moveTo(29,-39);ctx.lineTo(33,-43);ctx.stroke();ctx.beginPath();ctx.moveTo(-22,-26);ctx.quadraticCurveTo(-30,-22+Math.sin(t*4)*3,-28,-14);ctx.stroke();ctx.restore();};
+D.statehouse=function(o,t){box(0,0,0,180,110,70,PAL.brick);winL(-90,90,55,8,64,9,2,"#FFF4E0");winR(-55,55,90,8,64,5,2,"#FFF4E0");
+  box(0,62,0,70,14,52,PAL.trim);for(var i=0;i<6;i++){var a=lp(-30+i*12,69,0),b=lp(-30+i*12,69,52);ctx.strokeStyle="#D3C7B0";ctx.lineWidth=3*Z;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+  gableX(0,62,52,74,16,14,PAL.trim);box(0,0,70,190,116,5,PAL.trim);
+  cyl(0,0,75,92,36,"#FFF4E0","#ECE2CF");dome(0,0,92,36,"#E9B44C","#FFF1A8");var top=lp(0,0,92+38);cyl(0,0,128,140,6,"#FFF4E0");var pc=lp(0,0,146);ball(pc[0],pc[1],5*Z,"#E9B44C");
+  if(o.rt>0){var a0=lp(0,0,92);ctx.save();ctx.beginPath();ctx.ellipse(a0[0],a0[1],36*1.2247*Z,36*1.05*Z,0,Math.PI,Math.PI*2);ctx.clip();var k=REDUCE?.5:1-o.rt/2;var gx=a0[0]-60*Z+k*120*Z;var g=ctx.createLinearGradient(gx-20*Z,0,gx+20*Z,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.5,"rgba(255,255,255,.9)");g.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=g;ctx.fillRect(a0[0]-60*Z,a0[1]-50*Z,120*Z,52*Z);ctx.restore();}
+  var fp=lp(80,-40,75),fq=lp(80,-40,120);ctx.strokeStyle=INK;ctx.lineWidth=2*Z;ctx.beginPath();ctx.moveTo(fp[0],fp[1]);ctx.lineTo(fq[0],fq[1]);ctx.stroke();var fw=REDUCE?0:Math.sin(t*6)*3;ctx.beginPath();ctx.moveTo(fq[0],fq[1]);ctx.quadraticCurveTo(fq[0]+10*Z,fq[1]+fw*Z,fq[0]+20*Z,fq[1]+2*Z);ctx.lineTo(fq[0]+20*Z,fq[1]+12*Z);ctx.quadraticCurveTo(fq[0]+10*Z,fq[1]+10*Z+fw*Z,fq[0],fq[1]+10*Z);ctx.closePath();ctx.fillStyle="#2F6B9A";ctx.fill();ctx.stroke();};
+D.obelisk=function(o){shadow(20);box(0,0,0,30,30,10,PAL.granite);box(0,0,10,22,22,90,PAL.granite);pyramid(0,0,100,22,16,PAL.granite);};
+D.oldstatehouse=function(o,t){box(0,0,0,120,90,80,PAL.brick);winL(-60,60,45,6,74,5,3,"#FFF4E0");winR(-45,45,60,6,74,4,3,"#FFF4E0");
+  var bp=lp(0,46,50);ctx.fillStyle="#2B2F4A";ctx.fillRect(bp[0]-12*Z,bp[1]-2*Z,24*Z,4*Z);
+  gableX(0,0,80,124,94,24,PAL.roof);box(0,0,92,34,34,40,PAL.trim);winL(-17,17,17,96,128,2,1,"#2B2F4A");box(0,0,132,24,24,20,PAL.trim);pyramid(0,0,152,18,20,PAL.gold);
+  var hop=o.rt>0&&!REDUCE?Math.abs(Math.sin(t*10))*10*o.rt:0;var L=lp(-52,40,84+hop),U=lp(52,40,84+(o.rt>0&&!REDUCE?Math.abs(Math.cos(t*10))*10*o.rt:0));
+  ctx.save();ctx.translate(L[0],L[1]);ctx.scale(Z,Z);ctx.fillStyle="#E9B44C";ctx.strokeStyle=INK;ctx.lineWidth=1.8;rrect(-9,-14,18,12,5);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(-8,-18,6,0,7);ctx.fillStyle="#C8922E";ctx.fill();ctx.stroke();ctx.restore();
+  ctx.save();ctx.translate(U[0],U[1]);ctx.scale(Z,Z);ctx.fillStyle="#F3F1EC";ctx.strokeStyle=INK;ctx.lineWidth=1.8;rrect(-9,-14,18,12,5);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(8,-18,5,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(10,-22);ctx.lineTo(15,-30);ctx.lineTo(12,-21);ctx.fillStyle="#E9B44C";ctx.fill();ctx.stroke();ctx.restore();};
+D.faneuil=function(o,t){box(0,0,0,160,90,70,PAL.brick);winL(-80,80,45,6,64,8,2,"#FFF4E0");winR(-45,45,80,6,64,4,2,"#FFF4E0");gableX(0,0,70,166,96,28,PAL.roof);
+  box(0,0,84,24,24,26,PAL.trim);dome(0,0,110,12,"#E9B44C","#FFF1A8");var r0=lp(0,0,120),r1=lp(0,0,150);ctx.strokeStyle=INK;ctx.lineWidth=2*Z;ctx.beginPath();ctx.moveTo(r0[0],r0[1]);ctx.lineTo(r1[0],r1[1]);ctx.stroke();
+  ctx.save();ctx.translate(r1[0],r1[1]-2*Z);ctx.scale(Math.cos(o.spin||0)*Z*1.3,Z*1.3);ic(ctx,"hopper");ctx.restore();};
+D.quincy=function(o){box(0,0,0,260,70,46,PAL.granite);winL(-130,130,35,6,40,13,1,"#7E7666");box(126,0,0,14,74,50,PAL.trim);gableY(126,0,50,18,78,12,PAL.trim);cyl(0,0,46,58,24,"#ECE2CF");dome(0,0,58,24,"#C8922E","#F6CF63");
+  var p=lp(0,36,30);txt("QUINCY MARKET",p[0],p[1],Math.max(8,9*Z),"#FFF6E6","#5A4F48");};
+D.cart=function(o){shadow(26);box(0,0,6,46,28,24,PAL.wood);var w1=lp(-14,14,6),w2=lp(14,14,6);ball(w1[0],w1[1],6*Z,"#3A3F63");ball(w2[0],w2[1],6*Z,"#3A3F63");cyl(-20,-12,30,64,1.6,"#9C6A3C");cyl(20,-12,30,64,1.6,"#9C6A3C");
+  var a=lp(-26,-16,64),b=lp(26,-16,64),c=lp(26,4,70),d=lp(-26,4,70);path([a,b,c,d]);ctx.fillStyle="#E05A5A";ctx.fill();ctx.lineWidth=LW;ctx.strokeStyle=INK;ctx.stroke();};
+D.revere=function(o,t){box(0,0,0,100,80,50,PAL.clap);for(var z=8;z<50;z+=7){var a=lp(-50,40.5,z),b=lp(50,40.5,z);ctx.strokeStyle="rgba(31,35,64,.25)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+  winL(-50,50,40,22,46,4,1,"#BFEDE6");winR(-40,40,50,10,46,3,2,"#BFEDE6");
+  var open=o.rt>0?1:0;var d0=lp(-6,40.6,0),d1=lp(8,40.6,0),d2=lp(8,40.6,22),d3=lp(-6,40.6,22);poly([d0,d1,d2,d3],open?"#2B2F4A":"#8E2533");
+  if(open){var e1=lp(-6,52,0),e2=lp(-6,52,22);poly([d0,e1,e2,d3],"#8E2533");}
+  box(26,-10,50,14,14,58,PAL.brick);gableX(0,0,50,108,88,46,PAL.roof);box(26,-10,96,14,14,14,PAL.brick);};
+D.cafe=function(o,t){shadow(18);cyl(0,0,0,24,3,"#2B2F4A");cyl(0,0,24,27,16,"#FFF6E6","#FFFFFF");cyl(0,0,27,70,1.5,"#5C6373");var u=lp(0,0,72);ctx.beginPath();ctx.moveTo(u[0]-34*Z,u[1]+6*Z);ctx.quadraticCurveTo(u[0],u[1]-26*Z,u[0]+34*Z,u[1]+6*Z);ctx.closePath();ctx.fillStyle="#2F6B45";ctx.fill();ctx.lineWidth=LW;ctx.strokeStyle=INK;ctx.stroke();};
+D.oldnorth=function(o,t){box(0,0,0,90,140,90,PAL.brick);winR(-70,70,45,14,80,5,2,"#FFF4E0");winL(-45,45,70,14,80,2,2,"#FFF4E0");gableY(0,0,90,94,144,34,PAL.roof);
+  var tz=0;box(0,95,0,50,50,180,PAL.brick);winL(-25,25,120,30,170,2,4,"#2B2F4A");
+  var lit=o.rt>0||ST.lantern;[-10,10].forEach(function(x){var a=lp(x-4,120.6,150),b=lp(x+4,120.6,150),c=lp(x+4,120.6,166),d=lp(x-4,120.6,166);poly([a,b,c,d],lit?"#FFD25A":"#454A6B");if(lit){var m=lp(x,121,158);var g=ctx.createRadialGradient(m[0],m[1],1,m[0],m[1],22*Z);g.addColorStop(0,"rgba(255,226,122,.8)");g.addColorStop(1,"rgba(255,226,122,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(m[0],m[1],22*Z,0,7);ctx.fill();}});
+  box(0,95,180,40,40,34,PAL.trim);var bs=o.rt>0&&!REDUCE?Math.sin(t*12)*.5:0;var bp=lp(0,115.5,186);ctx.save();ctx.translate(bp[0],bp[1]);ctx.rotate(bs);ctx.scale(Z*.9,Z*.9);ctx.fillStyle="#2B2F4A";ctx.fillRect(-11,-26,22,26);ctx.translate(0,-8);ic(ctx,"cbell");ctx.restore();
+  box(0,95,214,30,30,22,PAL.trim);pyramid(0,95,236,24,84,PAL.trim);var wv=lp(0,95,324);ball(wv[0],wv[1],3*Z,"#E9B44C");};
+D.clough=function(o){box(0,0,0,50,40,40,PAL.brick);winL(-25,25,20,6,34,2,2,"#FFF4E0");gableX(0,0,40,54,44,18,PAL.roof);var p=lp(0,21,28);txt("CANDY",p[0],p[1],Math.max(7,7.5*Z),"#FFF6E6","#8E2533");};
+D.duck=function(o,t){var hop=o.rt>0&&!REDUCE?Math.abs(Math.sin(t*16+o.ph))*9*o.rt:0;shadow(o.mom?12:7);ctx.translate(0,-hop*Z);var s=Z*(o.mom?1.5:.85);ctx.save();ctx.scale(s,s);ctx.translate(0,-7);ic(ctx,"duck");ctx.restore();};
+D.swan=function(o,t){var p=lp(0,0,0);ctx.save();ctx.scale(Z,Z);ctx.lineWidth=1.8;ctx.strokeStyle=INK;ctx.fillStyle="#2F6B9A";rrect(-22,-8,44,10,5);ctx.fill();ctx.stroke();ctx.fillStyle="#FFFFFF";ctx.beginPath();ctx.moveTo(10,-6);ctx.quadraticCurveTo(26,-10,18,-30);ctx.quadraticCurveTo(14,-36,10,-30);ctx.quadraticCurveTo(16,-18,2,-8);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(10,-31);ctx.lineTo(5,-30);ctx.lineTo(10,-28);ctx.fillStyle="#F08A24";ctx.fill();ctx.fillStyle="#FFF6E6";rrect(-18,-14,22,7,3);ctx.fill();ctx.stroke();ctx.restore();};
+D.rowhouses=function(o){var cols=[PAL.brick,["#E79A7C","#C46B52","#A55642"],PAL.brick,["#D97A6A","#B65A4C","#994A3E"]];for(var i=0;i<4;i++){var x=-130+32.5+i*65;box(x,0,0,65,50,95-(i%2)*8,cols[i]);winL(x-32,x+32,25,10,85-(i%2)*8,3,3,"#FFF4E0");var dd=lp(x,25.6,0),de=lp(x+10,25.6,0),df=lp(x+10,25.6,20),dg=lp(x,25.6,20);poly([dd,de,df,dg],i%2?"#2F6B45":"#2B2F4A");}};
+D.stoop=function(){box(0,0,0,24,18,9,PAL.granite);box(0,-4,9,24,10,9,PAL.granite);};
+D.greenwall=function(o,t){box(0,0,0,260,26,110,PAL.green);var a=lp(-40,13.5,40),b=lp(40,13.5,40),c=lp(40,13.5,90),d=lp(-40,13.5,90);poly([a,b,c,d],"#255A34");
+  var on=o.rt>0;for(var i=0;i<8;i++){var p=lp(-32+i*9,14,70);ctx.fillStyle=on&&((i+(TIME*8|0))%2)?"#FFD25A":"#FFF6E6";ctx.fillRect(p[0]-3*Z,p[1]-5*Z,6*Z,10*Z);}var q=lp(0,14,52);txt("GREEN MONSTER",q[0],q[1],Math.max(7,8*Z),"#FFF6E6");};
+D.mound=function(){cyl(0,0,0,10,22,"#C79B65","#D9B27E");var p=lp(0,0,10);ctx.fillStyle="#fff";ctx.fillRect(p[0]-5*Z,p[1]-1.5*Z,10*Z,3*Z);};
+D.collect=function(o,t){var bob=REDUCE?0:Math.sin(t*2.6+o.ph)*4;var gz=groundAt(o.x,o.y,o.z-6);ctx.save();var sp=lp(0,0,gz);ctx.translate(sp[0],sp[1]);ctx.beginPath();ctx.ellipse(0,0,10*Z,5*Z,0,0,7);ctx.fillStyle="rgba(31,35,64,.18)";ctx.fill();ctx.restore();
+  var p=lp(0,0,o.z+bob);var g=ctx.createRadialGradient(p[0],p[1],2,p[0],p[1],24*Z);g.addColorStop(0,"rgba(255,241,168,.95)");g.addColorStop(1,"rgba(255,241,168,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],24*Z,0,7);ctx.fill();
+  var spin=REDUCE?1:Math.cos(t*2.2+o.ph);ctx.save();ctx.translate(p[0],p[1]);ctx.scale(Z*1.35*(Math.abs(spin)*.7+.3)*(spin<0?-1:1),Z*1.35);ic(ctx,DMAP[o.disc].icon);ctx.restore();
+  if(!REDUCE&&Math.sin(t*3+o.ph)>.97)spark(o.x,o.y,o.z+12,1);};
+/* ================= state, physics ================= */
+var KEY="bruin-freedom-trail-v2";
+var ST={found:{},disc:{},lantern:false,done:false,full:false};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.found&&sv.disc){ST.found=sv.found;ST.disc=sv.disc;ST.lantern=!!sv.lantern;ST.done=!!sv.done;ST.full=!!sv.full;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
+var START={x:-150,y:150};
+var R={x:START.x,y:START.y,z:0,vx:0,vy:0,vz:0,on:true,fuel:1.6,face:1,walk:0,sq:0,sqv:0,blink:1,bt:2,hov:0,safe:[START.x,START.y],coy:0,jb:0,happy:0,puffT:0};
+var RR=16,G=1500,JUMP=460,SPEED=250,FUEL=1.6;
+function inside(s,x,y,pad){if(s.t==="b")return x>s.x0-pad&&x<s.x1+pad&&y>s.y0-pad&&y<s.y1+pad;var dx=x-s.x,dy=y-s.y,r=s.r+pad;return dx*dx+dy*dy<r*r;}
+function groundAt(x,y,z){var g=0;for(var i=0;i<SOLIDS.length;i++){var s=SOLIDS[i];if(s.h>z+11||s.h<=g)continue;if(inside(s,x,y,7))g=s.h;}return g;}
+function inWater(x,y){for(var i=0;i<WATER.length;i++){var w=WATER[i],dx=(x-w.x)/w.rx,dy=(y-w.y)/w.ry;if(dx*dx+dy*dy<1){var ix=x-w.x,iy=y-w.y;if(ix*ix+iy*iy<w.island*w.island)return false;return true;}}return false;}
+function collide(){
+  for(var i=0;i<SOLIDS.length;i++){var s=SOLIDS[i];if(s.h<=R.z+11)continue;var nx,ny,pen;
+    if(s.t==="b"){var cx=clamp(R.x,s.x0,s.x1),cy=clamp(R.y,s.y0,s.y1),dx=R.x-cx,dy=R.y-cy,d2=dx*dx+dy*dy;if(d2>=RR*RR)continue;
+      if(d2>1e-4){var d=Math.sqrt(d2);nx=dx/d;ny=dy/d;pen=RR-d;}else{var l=R.x-s.x0,r=s.x1-R.x,u=R.y-s.y0,b=s.y1-R.y,m=Math.min(l,r,u,b);if(m===l){nx=-1;ny=0;pen=l+RR;}else if(m===r){nx=1;ny=0;pen=r+RR;}else if(m===u){nx=0;ny=-1;pen=u+RR;}else{nx=0;ny=1;pen=b+RR;}}}
+    else{var ex=R.x-s.x,ey=R.y-s.y,e2=ex*ex+ey*ey,rr=s.r+RR;if(e2>=rr*rr)continue;var e=Math.sqrt(e2)||.001;nx=ex/e;ny=ey/e;pen=rr-e;}
+    R.x+=nx*pen;R.y+=ny*pen;var vn=R.vx*nx+R.vy*ny;if(vn<0){R.vx-=1.5*vn*nx;R.vy-=1.5*vn*ny;if(vn<-50){touch(s.o,-vn,true);R.sqv+=(REDUCE?.3:1)*Math.min(4,-vn/90);}}
+  }
 }
-function goTo(id){
-  if(busy||id===S.cur)return;var from=S.cur,t=byId(id);busy=true;renderNav();renderBonus();
-  say(pick(["Beep beep, coming through!","Hop, hop, hop…","Following the red line!","Wheee!"]));
-  if(!from)hopTo(t.x,t.y,function(){arrive(id);});else travel(from,id,function(){arrive(id);});
+/* ================= particles ================= */
+function part(p){if(PARTS.length>260)PARTS.shift();p.life=p.life||1;p.max=p.life;PARTS.push(p);}
+function spark(x,y,z,n,col){if(REDUCE)n=Math.min(n,1);for(var i=0;i<n;i++)part({k:"spark",x:x,y:y,z:z,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,vz:60+Math.random()*120,life:.7+Math.random()*.4,col:col||"#FFD25A",s:4+Math.random()*4});}
+function puff(x,y,z,n,col,up){for(var i=0;i<n;i++)part({k:"puff",x:x+(Math.random()-.5)*10,y:y+(Math.random()-.5)*10,z:z,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40,vz:up?40+Math.random()*30:-40-Math.random()*40,life:.5+Math.random()*.3,col:col||"rgba(255,255,255,.9)",s:5+Math.random()*4});}
+function notes(x,y,z){for(var i=0;i<3;i++)part({k:"note",x:x,y:y,z:z,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,vz:70+i*20,life:1.2,col:"#2F5BEA",s:14});}
+function updParts(dt){for(var i=PARTS.length-1;i>=0;i--){var p=PARTS[i];p.life-=dt;if(p.life<=0){PARTS.splice(i,1);continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.k==="spark"||p.k==="drop"||p.k==="ball"){p.vz-=(p.k==="ball"?700:420)*dt;if(p.z<0){p.z=0;p.vz*=-.4;}}else{p.vx*=.96;p.vy*=.96;}}}
+function drawParts(){for(var i=0;i<PARTS.length;i++){var p=PARTS[i],s=scr(p.x,p.y,p.z),a=clamp(p.life/p.max,0,1);ctx.globalAlpha=a;
+  if(p.k==="puff"){ctx.beginPath();ctx.arc(s[0],s[1],p.s*Z*(1.4-a*.6),0,7);ctx.fillStyle=p.col;ctx.globalAlpha=.75*Math.min(1,p.life*2.2);ctx.fill();ctx.globalAlpha=1;}
+  else if(p.k==="spark"){var r=p.s*Z;ctx.beginPath();ctx.moveTo(s[0],s[1]-r);ctx.lineTo(s[0]+r*.3,s[1]-r*.3);ctx.lineTo(s[0]+r,s[1]);ctx.lineTo(s[0]+r*.3,s[1]+r*.3);ctx.lineTo(s[0],s[1]+r);ctx.lineTo(s[0]-r*.3,s[1]+r*.3);ctx.lineTo(s[0]-r,s[1]);ctx.lineTo(s[0]-r*.3,s[1]-r*.3);ctx.closePath();ctx.fillStyle=p.col;ctx.fill();}
+  else if(p.k==="note"){txt("♪",s[0],s[1],p.s*Z,p.col,"#fff");}
+  else if(p.k==="drop"){ctx.beginPath();ctx.arc(s[0],s[1],3*Z,0,7);ctx.fillStyle="#8FCBE6";ctx.fill();}
+  else if(p.k==="ball"){ctx.save();ctx.translate(s[0],s[1]);ctx.scale(Z,Z);ic(ctx,"ball");ctx.restore();}
+  else if(p.k==="leaf"){ctx.beginPath();ctx.ellipse(s[0],s[1],4*Z,2*Z,p.life*6,0,7);ctx.fillStyle="#6FAE52";ctx.fill();}}ctx.globalAlpha=1;}
+var CONF=[];function confetti(n){if(REDUCE)return;var cols=["#B23A48","#E9B44C","#2EC4B6","#7DBE5B","#FF8FA3","#2F5BEA"];for(var i=0;i<n;i++)CONF.push({x:Math.random()*W,y:-20-Math.random()*H*.4,vx:(Math.random()-.5)*60,vy:120+Math.random()*160,r:Math.random()*6,vr:(Math.random()-.5)*10,c:cols[i%6],life:3.5});}
+
+/* ================= sound (WebAudio, generated) ================= */
+var AC=null,MASTER=null,SOUND=false,NOISE=null,lastHoverSnd=0;
+function audioInit(){if(!AC){var A=window.AudioContext||window.webkitAudioContext;if(!A)return false;AC=new A();MASTER=AC.createGain();MASTER.gain.value=.55;MASTER.connect(AC.destination);}if(AC.state==="suspended")AC.resume();return true;}
+function tone(f,d,type,vol,f2,delay,lp){if(!SOUND||!AC)return;var t0=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol||.15,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  if(lp){var fl=AC.createBiquadFilter();fl.type="lowpass";fl.frequency.value=lp;o.connect(fl);fl.connect(g);}else o.connect(g);g.connect(MASTER);o.start(t0);o.stop(t0+d+.05);}
+function noise(d,freq,vol,type,delay){if(!SOUND||!AC)return;if(!NOISE){NOISE=AC.createBuffer(1,AC.sampleRate|0,AC.sampleRate);var c=NOISE.getChannelData(0);for(var i=0;i<c.length;i++)c[i]=Math.random()*2-1;}
+  var t0=AC.currentTime+(delay||0),s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;f.type=type||"bandpass";f.frequency.value=freq;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(f);f.connect(g);g.connect(MASTER);s.start(t0,Math.random()*.5);s.stop(t0+d+.05);}
+function bell(f,dl){tone(f,1.6,"sine",.14,null,dl);tone(f*2.76,.9,"sine",.04,null,dl);tone(f*5.4,.4,"sine",.02,null,dl);}
+var SFX={
+ jump:function(){tone(320,.16,"square",.06,640,0,2200);},puff:function(){noise(.09,1400,.035);},land:function(v){tone(150,.12,"sine",.16*v,70);},
+ bump:function(){tone(260,.25,"triangle",.14,115);},boing:function(){tone(200,.32,"sine",.14,560);},
+ collect:function(){[784,988,1319,1568].forEach(function(f,i){tone(f,.2,"triangle",.11,null,i*.06);});},
+ discover:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.45,"sine",.11,null,i*.08);});},
+ fanfare:function(){[523,523,659,784,659,784,1047].forEach(function(f,i){tone(f,.28,"triangle",.11,null,i*.13);});},
+ shine:function(){[1319,1568,2093,2637].forEach(function(f,i){tone(f,.5,"sine",.06,null,i*.06);});},
+ bell1:function(){bell(660);},bell2:function(){bell(523);bell(392,.5);},
+ moo:function(){tone(180,.8,"sawtooth",.12,115,0,700);},quack:function(){tone(640,.1,"square",.05,380,0,1800);tone(600,.1,"square",.05,360,.14,1800);},
+ honk:function(){tone(460,.2,"square",.04,340,0,1500);},crack:function(){noise(.07,3200,.35,"highpass");tone(1000,.06,"square",.05,300);},
+ rustle:function(){noise(.28,2600,.07);},ting:function(){tone(1760,.3,"sine",.07);},twinkle:function(){tone(1568,.14,"sine",.06);tone(2093,.18,"sine",.05,null,.06);},
+ knock:function(){tone(190,.09,"triangle",.14,90);},knock2:function(){tone(190,.09,"triangle",.15,90);tone(190,.09,"triangle",.15,90,.18);},
+ ooo:function(){tone(310,.9,"sine",.07,230);tone(312,.9,"sine",.04,236,.05);},spin:function(){noise(.6,900,.08);tone(300,.6,"triangle",.05,1200);},
+ splash:function(){noise(.45,700,.2,"lowpass");},clink:function(){tone(2400,.14,"sine",.06);tone(2900,.12,"sine",.04,null,.05);},bustle:function(){noise(.4,900,.05);tone(500,.08,"sine",.03,null,.1);},
+ beep:function(){tone(880,.09,"square",.04,null,0,2400);tone(1175,.11,"square",.04,null,.11,2400);}
+};
+function sfx(n,v){if(SOUND&&SFX[n])SFX[n](v);}
+/* ================= interactions ================= */
+function areaOf(id){for(var i=0;i<AREAS.length;i++)if(AREAS[i].id===id)return AREAS[i];return null;}
+function react(o,strong){
+  o.wig=1;o.rt=Math.max(o.rt,strong?2.2:1.2);var top=(o.hh||40)*.8;
+  switch(o.type){
+   case "statehouse":spark(o.x,o.y,130,10);break;
+   case "faneuil":o.spinV=strong?34:18;spark(o.x,o.y,150,5);break;
+   case "oldnorth":if(strong){ST.lantern=true;save();}notes(o.x,o.y+95,200);spark(o.x,o.y+120,160,6,"#FFE27A");break;
+   case "revere":puff(o.x+26,o.y-10,112,6,"rgba(200,200,210,.9)",true);break;
+   case "oldstatehouse":notes(o.x,o.y,150);break;
+   case "greenwall":part({k:"ball",x:o.x+(Math.random()-.5)*120,y:o.y-30,z:120,vx:(Math.random()-.5)*40,vy:200,vz:420,life:2.2});break;
+   case "rowhouses":GASLAMPS.forEach(function(l,i){setTimeout(function(){l.lit=true;l.wig=1;sfx("ting");spark(l.x,l.y,72,3,"#FFE27A");},REDUCE?0:i*220);});break;
+   case "bigsign":if(o.lm==="garden")DUCKS.forEach(function(d){d.rt=2;});else{COW.rt=2;}break;
+   case "obelisk":OBJS.forEach(function(t){if(t.type==="tomb")t.rt=1.6;});break;
+   case "lamp":if(!strong)break;o.lit=!o.lit;break;
+   case "cow":case "duck":break;
+   case "tree":for(var i=0;i<(REDUCE?1:4);i++)part({k:"leaf",x:o.x,y:o.y,z:60*o.s,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,vz:-30,life:1.2});break;
+  }
+  if(o.type!=="tree"&&o.type!=="collect")spark(o.x,o.y,top,strong?5:2);
+  sfx(o.snd||"boing");
 }
-function tapStop(id){
-  if(!S.started){startTour();return;}
-  var mi=mainIndex(id);
-  if(mi>=0&&mi>maxMain()+1){say("Not so fast! On the Freedom Trail we go in order. Next up is "+STOPS[maxMain()+1].name+".");mood("oops",900);return;}
-  goTo(id);
+function touch(o,force,bumped){
+  if(!o)return;if(o.cool>0)return;o.cool=1.1;
+  react(o,true);if(bumped&&!o.lm)sfx("bump");
+  if(o.lm)discover(o.lm);
 }
-function next(){
-  if(busy)return;if(typing()){finishSay();return;}
-  if(!S.started){startTour();return;}
-  if(!S.cur){goTo(STOPS[0].id);return;}
-  var mi=mainIndex(S.cur);
-  if(mi<0){goTo(S.lastMain||STOPS[0].id);return;}
-  if(mi<6){goTo(STOPS[mi+1].id);return;}
-  showDone();
+function discover(id){var d=DMAP[id];if(!d)return;
+  if(!ST.disc[id]){ST.disc[id]=1;save();showFact(d);sfx(d.kind==="landmark"?"fanfare":(d.kind==="tip"||d.kind==="info"?"twinkle":"discover"));hud(d.kind);checkDone();}
+  else if(!factOpen||factId!==id){if(now()-lastRe>3500){lastRe=now();showFact(d);}}
 }
-function prev(){
-  if(busy)return;if(typing()){finishSay();return;}
-  var mi=S.cur?mainIndex(S.cur):-1;
-  if(mi>0)goTo(STOPS[mi-1].id);else if(mi<0&&S.cur)goTo(S.lastMain||STOPS[0].id);
-}
-$("nextBtn").addEventListener("click",next);
-$("prevBtn").addEventListener("click",prev);
-var intro=$("intro"),done=$("done");
-document.addEventListener("keydown",function(e){
-  if(!done.hidden){if(e.key==="Escape"){done.hidden=true;$("nextBtn").focus();}return;}
-  if(!intro.hidden)return;
-  var tag=(e.target&&e.target.tagName)||"",role=e.target&&e.target.getAttribute?e.target.getAttribute("role"):null;
-  if(e.key==="ArrowRight"){e.preventDefault();next();}
-  else if(e.key==="ArrowLeft"){e.preventDefault();prev();}
-  else if(e.key==="Enter"&&!/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/i.test(tag)&&role!=="button"){e.preventDefault();next();}
+var lastRe=0;function now(){return performance.now();}
+function grab(c){if(ST.found[c.disc])return;ST.found[c.disc]=1;spark(c.x,c.y,c.z,12);sfx("collect");R.happy=1;R.sqv+=2;discover(c.disc);}
+function checkDone(){var m=MAIN.filter(function(a){return ST.disc[a.id];}).length;
+  if(m===7&&!ST.done){ST.done=true;save();setTimeout(showFinish,1400);}
+  var nf=Object.keys(ST.found).length,nl=AREAS.filter(function(a){return ST.disc[a.id];}).length;
+  if(nf===NFINDS&&nl===AREAS.length&&!ST.full){ST.full=true;save();setTimeout(function(){toast("100% complete!","Every landmark and collectible found");confetti(160);sfx("fanfare");},600);}}
+
+/* ================= input ================= */
+var KEYS={},stick={x:0,y:0,id:null},hoverHeld=false,playing=false,paused=false;
+function setHover(v){hoverHeld=v;}
+function inputVec(){var x=0,y=0;if(KEYS.left)x-=1;if(KEYS.right)x+=1;if(KEYS.up)y-=1;if(KEYS.down)y+=1;x+=stick.x;y+=stick.y;var l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}return [x,y];}
+var KMAP={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down"};
+window.addEventListener("keydown",function(e){
+  if(!$("intro").hidden){if(e.code==="Enter"||e.code==="Space"){e.preventDefault();startPlay();}return;}
+  if(!$("journal").hidden||!$("finish").hidden){if(e.code==="Escape"){closeJournal();closeFinish();}return;}
+  var k=KMAP[e.code];if(k){KEYS[k]=true;e.preventDefault();return;}
+  if(e.code==="Space"||e.code==="KeyZ"||e.code==="KeyK"){e.preventDefault();if(!e.repeat)R.jb=.14;hoverHeld=true;return;}
+  if(e.code==="KeyJ"){openJournal();}else if(e.code==="KeyM"){toggleSound();}else if(e.code==="Escape"){hideFact();}
 });
+window.addEventListener("keyup",function(e){var k=KMAP[e.code];if(k)KEYS[k]=false;if(e.code==="Space"||e.code==="KeyZ"||e.code==="KeyK")hoverHeld=false;});
+window.addEventListener("blur",function(){KEYS={};hoverHeld=false;stick.x=stick.y=0;});
+var stickEl=$("stick"),knob=$("knob");
+function stickMove(e){var r=stickEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=48;if(l>m){dx=dx/l*m;dy=dy/l*m;}knob.style.transform="translate("+dx+"px,"+dy+"px)";var nx=dx/m,ny=dy/m;if(Math.hypot(nx,ny)<.15){nx=ny=0;}stick.x=nx;stick.y=ny;}
+stickEl.addEventListener("pointerdown",function(e){e.preventDefault();touchMode();stick.id=e.pointerId;try{stickEl.setPointerCapture(e.pointerId);}catch(_){}stickMove(e);});
+stickEl.addEventListener("pointermove",function(e){if(stick.id===e.pointerId)stickMove(e);});
+function stickEnd(e){if(stick.id!==e.pointerId)return;stick.id=null;stick.x=stick.y=0;knob.style.transform="";}
+stickEl.addEventListener("pointerup",stickEnd);stickEl.addEventListener("pointercancel",stickEnd);
+var hb=$("hoverBtn");
+hb.addEventListener("pointerdown",function(e){e.preventDefault();touchMode();try{hb.setPointerCapture(e.pointerId);}catch(_){}R.jb=.14;hoverHeld=true;hb.classList.add("on");});
+function hbEnd(){hoverHeld=false;hb.classList.remove("on");}
+hb.addEventListener("pointerup",hbEnd);hb.addEventListener("pointercancel",hbEnd);hb.addEventListener("contextmenu",function(e){e.preventDefault();});
+function touchMode(){document.body.classList.add("touch");}
+if((window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window&&navigator.maxTouchPoints>0))touchMode();
+// hover + tap on world objects
+var HITS=[],hovered=null;
+function pick(x,y){for(var i=HITS.length-1;i>=0;i--){var h=HITS[i];if(x>=h[1]&&x<=h[3]&&y>=h[2]&&y<=h[4])return h[0];}return null;}
+cv.addEventListener("pointermove",function(e){if(e.pointerType!=="mouse")return;var o=pick(e.clientX,e.clientY);cv.classList.toggle("pointing",!!o);if(o!==hovered){hovered=o;if(o){o.wig=1;if(o!==R){spark(o.x,o.y,(o.hh||30)*.85,REDUCE?1:3);}if(now()-lastHoverSnd>110){lastHoverSnd=now();sfx(o===R?"beep":(o.snd||"twinkle"));}}}});
+cv.addEventListener("pointerleave",function(){hovered=null;cv.classList.remove("pointing");});
+cv.addEventListener("pointerdown",function(e){if(e.pointerType==="touch")touchMode();if(!playing)return;var o=pick(e.clientX,e.clientY);if(!o)return;
+  if(o===R){R.happy=1;R.vz=R.on?260:R.vz;R.on=false;sfx("beep");spark(R.x,R.y,70,6,"#2EC4B6");return;}
+  react(o,false);if(o.type==="cow"||o.type==="duck")o.rt=2;if(o.type==="lamp"){o.lit=!o.lit;}
+  if(o.type==="collect"&&!ST.found[o.disc])toast("Ooh, shiny!","Walk Bruin over to grab it");
+  else if(o.lm&&!ST.disc[o.lm])toast("Bump it with Bruin","to discover "+areaOf(o.lm).name);
+  else if(o.type==="signpost"&&!ST.disc[o.disc])toast("A signpost!","Walk Bruin up to read it");});
 
-/* overlays */
-function startTour(){
-  intro.hidden=true;
-  if(!S.started){S.started=true;save();renderAll();say("Beep boop! I'm Beanie. Follow me along the red line. First stop: Boston Common!");mood("wave",2400);
-    setTimeout(function(){goTo(STOPS[0].id);},REDUCE?0:1200);}
-  else{renderAll();var s=S.cur?byId(S.cur):null;say(s?"Welcome back! We were at "+s.name+". Press Next when you're ready.":"Welcome back! Ready to roll?");}
-  $("nextBtn").focus({preventScroll:true});
-}
-function restart(skip){
-  if(!skip&&!window.confirm("Restart the tour? This clears your badges and trivia answers."))return;
-  try{localStorage.removeItem(KEY);}catch(e){}
-  S=blank();busy=false;placeBot(START.x,START.y,1);done.hidden=true;renderAll();finishSay();sayEl.textContent="Fresh start! Polishing my antenna…";
-  $("startBtn").textContent="Let's roll! ▶";$("freshBtn").hidden=true;intro.hidden=false;$("startBtn").focus();
-}
-function showDone(){
-  S.completed=true;save();
-  var right=STOPS.filter(function(s){return S.trivia[s.id]===s.a;}).length,tried=STOPS.filter(function(s){return S.trivia[s.id]!==undefined;}).length;
-  $("doneText").textContent="You walked all 7 stops from Boston Common to Old North Church and collected every trail badge."+(tried?" Trivia score: "+right+" of "+tried+".":" Trivia's still waiting for you!")+" Beanie is officially proud of you.";
-  $("finalBadges").innerHTML=ALL.map(function(s){return '<div class="'+(visited(s.id)?'':'off')+'" role="img" aria-label="'+esc(s.badge+(visited(s.id)?' earned':' not earned'))+'">'+icon(s.icon)+'</div>';}).join("");
-  done.hidden=false;mood("happy",1600);confetti(60);$("toBonusBtn").focus();
-}
-$("startBtn").addEventListener("click",startTour);
-$("freshBtn").addEventListener("click",function(){restart(true);startTour();});
-$("restartBtn").addEventListener("click",function(){restart(false);});
-$("doneRestartBtn").addEventListener("click",function(){restart(true);});
-$("closeDoneBtn").addEventListener("click",function(){done.hidden=true;$("nextBtn").focus();});
-$("toBonusBtn").addEventListener("click",function(){done.hidden=true;var nb=BONUS.filter(function(b){return !visited(b.id);})[0]||BONUS[0];goTo(nb.id);});
-function confetti(n){
-  if(REDUCE)return;var col=["#B23A48","#E9B44C","#2EC4B6","#9CCB7A","#FF8FA3","#1F2340"];
-  for(var i=0;i<n;i++){var c=document.createElement("span");c.className="confetti";c.setAttribute("aria-hidden","true");c.style.left=(Math.random()*94)+"%";c.style.background=col[i%col.length];
-    c.style.animationDelay=(Math.random()*.4)+"s";c.style.animationDuration=(1.3+Math.random())+"s";document.body.appendChild(c);(function(el){setTimeout(function(){el.remove();},3000);})(c);}
+/* ================= update ================= */
+var curArea=null,shake=0,fps=60;
+function update(dt,t){
+  OBJS.forEach(function(o){if(o.wig>0)o.wig=Math.max(0,o.wig-dt*1.8);if(o.rt>0)o.rt=Math.max(0,o.rt-dt);if(o.cool>0)o.cool-=dt;if(o.spinV){o.spin=(o.spin||0)+o.spinV*dt;o.spinV*=Math.pow(.25,dt);if(o.spinV<.4){o.spinV=0;}}else if(o.type==="faneuil"&&!REDUCE){o.spin=(o.spin||0)+dt*.6;}});
+  // swans
+  if(!REDUCE||!SWANS[0].x){SWANS.forEach(function(s){s.a+=dt*(REDUCE?0:.32);var w=WATER[0];s.x=w.x+Math.cos(s.a)*95;s.y=w.y+Math.sin(s.a)*72;});}
+  if(!REDUCE)BIRDS.forEach(function(b){b.x-=b.v*dt*.7;b.y+=b.v*dt*.7;b.ph+=dt*9;if(b.y>BOUNDS.y1+200){b.y=BOUNDS.y0-200;b.x+=300;}if(b.x<BOUNDS.x0-300)b.x=BOUNDS.x1+200;});
+  if(!REDUCE)CLOUDS.forEach(function(c){c.x+=c.v*dt;if(c.x>1.25)c.x=-.25;});
+  updParts(dt);
+  for(var i=CONF.length-1;i>=0;i--){var c=CONF[i];c.life-=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.r+=c.vr*dt;if(c.life<=0||c.y>H+20)CONF.splice(i,1);}
+  // robot
+  var inp=playing&&!paused?inputVec():[0,0];
+  var wx=(inp[0]+inp[1]*1.5)/Math.SQRT2,wy=(inp[1]*1.5-inp[0])/Math.SQRT2,wl=Math.hypot(wx,wy);if(wl>1){wx/=wl;wy/=wl;}
+  var acc=R.on?11:4.5;R.vx+=(wx*SPEED-R.vx)*Math.min(1,dt*acc);R.vy+=(wy*SPEED-R.vy)*Math.min(1,dt*acc);
+  if(R.jb>0)R.jb-=dt;if(R.coy>0)R.coy-=dt;
+  if(R.jb>0&&(R.on||R.coy>0)&&playing&&!paused){R.vz=JUMP;R.on=false;R.coy=0;R.jb=0;R.sqv+=REDUCE?1:3.2;sfx("jump");puff(R.x,R.y,R.z,REDUCE?1:4);}
+  R.vz-=G*dt;R.hov=0;
+  if(hoverHeld&&!R.on&&R.fuel>0&&R.vz<40&&playing&&!paused){R.vz+=(-55-R.vz)*Math.min(1,dt*10);R.fuel-=dt;R.hov=1;R.puffT-=dt;if(R.puffT<=0){R.puffT=REDUCE?.2:.045;puff(R.x-6,R.y+6,R.z+8,1);puff(R.x+6,R.y-6,R.z+8,1);if(Math.random()<.35)sfx("puff");}}
+  var steps=2;for(var k=0;k<steps;k++){R.x+=R.vx*dt/steps;R.y+=R.vy*dt/steps;collide();}
+  R.x=clamp(R.x,BOUNDS.x0+20,BOUNDS.x1-20);R.y=clamp(R.y,BOUNDS.y0+20,BOUNDS.y1-20);
+  R.z+=R.vz*dt;var gz=groundAt(R.x,R.y,R.z);
+  if(R.z<=gz){var impact=-R.vz;if(!R.on){if(impact>220){R.vz=impact*.3;R.z=gz+.01;R.sqv-=(REDUCE?.3:1)*Math.min(6,impact/120);sfx("land",Math.min(1,impact/700));puff(R.x,R.y,gz,REDUCE?1:3);if(impact>900)shake=REDUCE?0:.25;}else{R.vz=0;R.z=gz;R.on=true;R.fuel=FUEL;if(impact>60){R.sqv-=(REDUCE?.3:1)*impact/160;}}}else{R.z=gz;R.vz=0;}}
+  else if(R.on&&R.z>gz+12){R.on=false;R.coy=.1;}
+  else if(R.on){R.z=gz;R.vz=0;}
+  if(R.on&&R.z<1&&inWater(R.x,R.y)){for(var j=0;j<(REDUCE?2:10);j++)part({k:"drop",x:R.x,y:R.y,z:2,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,vz:150+Math.random()*150,life:.9});sfx("splash");R.x=R.safe[0];R.y=R.safe[1];R.z=0;R.vz=300;R.on=false;R.vx=R.vy=0;toast("Splash!","Hold hover to float across the water");}
+  else if(R.on&&!inWater(R.x,R.y)){R.safe=[R.x,R.y];}
+  // squash & stretch spring
+  var target=R.on?0:clamp(R.vz/2400,-.12,.16)*(REDUCE?.3:1);R.sqv+=((target-R.sq)*240-R.sqv*15)*dt;R.sq+=R.sqv*dt;R.sq=clamp(R.sq,-.38,.38);
+  var sp=Math.hypot(R.vx,R.vy);if(sp>20&&R.on)R.walk+=sp*dt*.055;var sxv=R.vx-R.vy;if(Math.abs(sxv)>15)R.face=sxv>0?1:-1;
+  R.bt-=dt;if(R.bt<0){R.blink=.1;if(R.bt<-.12){R.blink=1;R.bt=2+Math.random()*3;}}
+  if(R.happy>0)R.happy-=dt;
+  // pickups & touches
+  if(playing){
+    COLLECT.forEach(function(c){if(ST.found[c.disc])return;var dx=c.x-R.x,dy=c.y-R.y;if(dx*dx+dy*dy<30*30&&Math.abs(R.z+26-c.z)<32)grab(c);});
+    SIGNS.forEach(function(s){var dx=s.x-R.x,dy=s.y-R.y;if(dx*dx+dy*dy<38*38&&R.z<70){if(!ST.disc[s.disc]){s.wig=1;sfx("ting");}discover(s.disc);}});
+    for(var lm in LANDMARKS){var o=LANDMARKS[lm];for(var q=0;q<o.solids.length;q++){var s=o.solids[q];if(R.z>s.h+4)continue;if(inside(s,R.x,R.y,RR+8)){if(!ST.disc[lm])touch(o,0,false);break;}}}
+    var na=null;for(var a=0;a<AREAS.length;a++){var A=AREAS[a],ex=R.x-A.x,ey=R.y-A.y;if(ex*ex+ey*ey<A.r*A.r){na=A;break;}}
+    if(na!==curArea){curArea=na;if(na)toast(na.name,na.bonus?"Bonus area":"Stop "+na.n+" of 7");}
+  }
+  if(shake>0)shake-=dt;
+  var tx=isoX(R.x,R.y),ty=isoY(R.x,R.y,R.z*.5)-30;var f=REDUCE?1:1-Math.exp(-dt*6);camX+=(tx-camX)*f;camY+=(ty-camY)*f;
 }
 
-/* boot */
-var cs=S.cur?byId(S.cur):null;
-if(cs)placeBot(cs.x,cs.y,1);else{S.cur=null;placeBot(START.x,START.y,1);}
-renderAll();
-if(S.started){$("startBtn").textContent="Continue ("+mainCount()+"/7) ▶";$("freshBtn").hidden=false;sayEl.textContent=cs?cs.line:"Ready to roll?";}
-else sayEl.textContent="Hi! Press Start and I'll lead the way.";
-setTimeout(function(){mood("wave",2400);},400);
-window.__beanie={state:function(){return JSON.parse(JSON.stringify(S));},busy:function(){return busy;},typing:typing};
+/* ================= render ================= */
+var LABELPOS={common:[40,-20,92],statehouse:[400,-150,168],granary:[770,150,136],oldstatehouse:[1110,10,192],faneuil:[1380,240,178],revere:[1700,80,140],oldnorth:[2000,395,345],garden:[-300,40,92],acorn:[330,-585,122],fenway:[-930,453,132]};
+function inFront(o){var s=o.solids[0];if(s&&s.t==="b"&&o.big){if(R.x>=s.x1||R.y>=s.y1)return true;if(R.x<=s.x0||R.y<=s.y0)return false;return R.z>=s.h-2;}return R.x+R.y>=o.x+o.y;}
+function render(t){
+  W=W||innerWidth;ctx.setTransform(DPR,0,0,DPR,0,0);LW=Math.max(1,1.6*Z);
+  ctx.fillStyle="#9FD3EA";ctx.fillRect(0,0,W,H);
+  if(shake>0){ctx.translate((Math.random()-.5)*8*shake,(Math.random()-.5)*8*shake);}
+  // water waves around the world edge
+  ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2*Z;
+  for(var wy=BOUNDS.y0-200;wy<BOUNDS.y1+300;wy+=110){var p=scr(BOUNDS.x1+120+Math.sin(t+wy)*20,wy,0);ctx.beginPath();ctx.arc(p[0],p[1],10*Z,Math.PI*1.1,Math.PI*1.9);ctx.stroke();}
+  for(var wx=BOUNDS.x0-200;wx<BOUNDS.x1+200;wx+=130){var p2=scr(wx,BOUNDS.y0-110+Math.sin(t*.8+wx)*20,0);ctx.beginPath();ctx.arc(p2[0],p2[1],10*Z,Math.PI*1.1,Math.PI*1.9);ctx.stroke();}
+  var sb=scr(BOUNDS.x1+260,100+(REDUCE?0:Math.sin(t*.4)*120),0);ctx.save();ctx.translate(sb[0],sb[1]+(REDUCE?0:Math.sin(t*2)*2));ctx.scale(Z,Z);ctx.lineWidth=2;ctx.strokeStyle=INK;ctx.fillStyle="#B23A48";ctx.beginPath();ctx.moveTo(-22,0);ctx.lineTo(22,0);ctx.lineTo(14,10);ctx.lineTo(-14,10);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(0,-2);ctx.lineTo(18,-4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  txt("BOSTON HARBOR",scr(BOUNDS.x1+150,700,0)[0],scr(BOUNDS.x1+150,700,0)[1],Math.max(10,13*Z),"rgba(34,89,122,.8)");
+  txt("CHARLES RIVER",scr(-200,BOUNDS.y0-140,0)[0],scr(-200,BOUNDS.y0-140,0)[1],Math.max(10,13*Z),"rgba(34,89,122,.8)");
+  // ground
+  worldPoly([[BOUNDS.x0,BOUNDS.y0],[BOUNDS.x1,BOUNDS.y0],[BOUNDS.x1,BOUNDS.y1],[BOUNDS.x0,BOUNDS.y1]],"#F0E3C6","#C9B48C",4);
+  var e=scr(BOUNDS.x1,BOUNDS.y1,0),f2=scr(BOUNDS.x1,BOUNDS.y0,0),g2=scr(BOUNDS.x0,BOUNDS.y1,0);
+  ctx.fillStyle="#D9C59D";ctx.beginPath();ctx.moveTo(f2[0],f2[1]);ctx.lineTo(e[0],e[1]);ctx.lineTo(e[0],e[1]+18*Z);ctx.lineTo(f2[0],f2[1]+18*Z);ctx.closePath();ctx.fill();ctx.fillStyle="#C9B48C";ctx.beginPath();ctx.moveTo(g2[0],g2[1]);ctx.lineTo(e[0],e[1]);ctx.lineTo(e[0],e[1]+18*Z);ctx.lineTo(g2[0],g2[1]+18*Z);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(180,160,120,.35)";ctx.lineWidth=1;ctx.beginPath();
+  for(var gx=BOUNDS.x0+100;gx<BOUNDS.x1;gx+=100){var a=scr(gx,BOUNDS.y0,0),b=scr(gx,BOUNDS.y1,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
+  for(var gy=BOUNDS.y0+100;gy<BOUNDS.y1;gy+=100){var a3=scr(BOUNDS.x0,gy,0),b3=scr(BOUNDS.x1,gy,0);ctx.moveTo(a3[0],a3[1]);ctx.lineTo(b3[0],b3[1]);}ctx.stroke();
+  DECALS.forEach(function(fn){fn();});
+  // the red line
+  function line(pts,w,col,dash){ctx.beginPath();pts.forEach(function(p,i){var s=scr(p[0],p[1],0);if(i)ctx.lineTo(s[0],s[1]);else ctx.moveTo(s[0],s[1]);});ctx.lineWidth=w*Z;ctx.strokeStyle=col;ctx.lineCap="round";ctx.lineJoin="round";ctx.setLineDash(dash?dash.map(function(d){return d*Z;}):[]);ctx.stroke();ctx.setLineDash([]);}
+  BONUSPATH.forEach(function(bp){line(bp,7,"rgba(47,107,69,.55)",[4,12]);});
+  line(TRAIL,20,"rgba(122,34,48,.25)");line(TRAIL,13,"#B23A48");line(TRAIL,2.5,"#F3C7A6",[12,10]);
+  // objects
+  HITS=[];var vis=[];var mg=260;
+  for(var i=0;i<OBJS.length;i++){var o=OBJS[i];if(o.type==="collect"&&ST.found[o.disc])continue;var s=scr(o.x,o.y,0);o.sx=s[0];o.sy=s[1];if(s[0]<-mg*Z-(o.hw||0)*Z||s[0]>W+mg*Z||s[1]<-60||s[1]>H+(o.hh||100)*Z+mg)continue;vis.push(o);}
+  vis.sort(function(a,b){return (a.x+a.y)-(b.x+b.y);});
+  var last=-1;for(var j=0;j<vis.length;j++)if(inFront(vis[j]))last=j;
+  if(last<0)drawRobot(t,1);
+  for(var j2=0;j2<vis.length;j2++){drawObj(vis[j2],t);if(j2===last)drawRobot(t,1);}
+  drawRobot(t,.28,true);
+  drawParts();
+  // labels
+  AREAS.forEach(function(A){var lp2=LABELPOS[A.id],s=scr(lp2[0],lp2[1],lp2[2]);if(s[0]<-120||s[0]>W+120||s[1]<-40||s[1]>H+40)return;var on=ST.disc[A.id];var lab=(A.bonus?"★ ":A.n+" · ")+A.name.replace(" & Quincy Market","");
+    ctx.font="700 "+Math.round(clamp(12*Z,11,14))+"px Fredoka, 'Trebuchet MS', sans-serif";var w=ctx.measureText(lab).width+18;var bob=REDUCE?0:Math.sin(t*2+A.n)*2;var rs=scr(R.x,R.y,R.z+28);ctx.globalAlpha=(Math.abs(rs[0]-s[0])<w/2+26*Z&&Math.abs(rs[1]-s[1])<48*Z)?.22:1;
+    rrect(s[0]-w/2,s[1]-12+bob,w,24,12);ctx.fillStyle=on?"#FFE7A8":"rgba(255,251,243,.95)";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=INK;ctx.stroke();txt(lab,s[0],s[1]+bob+1,Math.round(clamp(12*Z,11,14)),INK);ctx.globalAlpha=1;});
+  drawArrow(t);
+  // birds
+  if(!REDUCE)BIRDS.forEach(function(b){var s=scr(b.x,b.y,b.z);if(s[0]<-40||s[0]>W+40||s[1]<-40||s[1]>H+40)return;var fl=Math.sin(b.ph)*5*Z;ctx.strokeStyle=INK;ctx.lineWidth=2*Z;ctx.beginPath();ctx.moveTo(s[0]-9*Z,s[1]-fl);ctx.quadraticCurveTo(s[0]-4*Z,s[1]-3*Z,s[0],s[1]);ctx.quadraticCurveTo(s[0]+4*Z,s[1]-3*Z,s[0]+9*Z,s[1]-fl);ctx.stroke();});
+  // clouds (screen space)
+  CLOUDS.forEach(function(c){var x=c.x*W,y=c.y*H,s=c.s*clamp(Z,.7,1.1);ctx.fillStyle="rgba(255,255,255,.72)";ctx.beginPath();ctx.arc(x,y,22*s,0,7);ctx.arc(x+24*s,y+4*s,18*s,0,7);ctx.arc(x-24*s,y+6*s,16*s,0,7);ctx.arc(x+4*s,y+10*s,20*s,0,7);ctx.fill();});
+  CONF.forEach(function(c){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.r);ctx.fillStyle=c.c;ctx.fillRect(-4,-6,8,12);ctx.restore();});
+}
+function drawObj(o,t){var d=D[o.type];if(!d)return;ctx.save();ctx.translate(o.sx,o.sy);
+  if(o.wig>0&&!REDUCE){if(o.big){var k=Math.sin(t*24)*.035*o.wig;ctx.scale(1-k,1+k);}else{ctx.rotate(Math.sin(t*26)*.08*o.wig);var sc=1+.06*o.wig;ctx.scale(sc,sc);}}
+  d(o,t);ctx.restore();
+  if(o.wig>0&&REDUCE){ctx.save();ctx.globalAlpha=.25*o.wig;ctx.fillStyle="#FFE27A";ctx.beginPath();ctx.arc(o.sx,o.sy-(o.hh||30)*.5*Z,(o.hw||20)*Z,0,7);ctx.fill();ctx.restore();}
+  var hz=o.type==="collect"?o.z+16:o.hh;HITS.push([o,o.sx-(o.hw||20)*Z,o.sy-(hz||30)*Z,o.sx+(o.hw||20)*Z,o.sy+8*Z]);}
+function drawRobot(t,alpha,xray){var s=scr(R.x,R.y,R.z),g=scr(R.x,R.y,groundAt(R.x,R.y,R.z));
+  if(!xray){var sh=clamp(1-(R.z-groundAt(R.x,R.y,R.z))/260,.35,1);ctx.beginPath();ctx.ellipse(g[0],g[1],16*Z*sh*1.2,8*Z*sh,0,0,7);ctx.fillStyle="rgba(31,35,64,.22)";ctx.fill();}
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(s[0],s[1]);var sq=R.sq,hy=R.happy>0&&!REDUCE?Math.sin(R.happy*20)*.1:0;ctx.rotate(hy);ctx.scale(1-sq*.7,1+sq);
+  var bob=R.on&&Math.hypot(R.vx,R.vy)>20&&!REDUCE?Math.abs(Math.sin(R.walk))*-2.5*Z:(REDUCE?0:Math.sin(t*3)*.8*Z);ctx.translate(0,bob);
+  drawBruin(ctx,Z*.82,{face:R.face,blink:R.blink,walk:R.walk,hover:R.hov,t:t,oh:!R.on&&R.vz>0,glow:R.hov||R.happy>0});ctx.restore();
+  if(!xray)HITS.push([R,s[0]-20*Z,s[1]-66*Z,s[0]+20*Z,s[1]+4*Z]);}
+function drawArrow(t){if(!playing)return;var tg=null;for(var i=0;i<AREAS.length;i++){if(!ST.disc[AREAS[i].id]){tg=AREAS[i];break;}}if(!tg)return;var lpz=LABELPOS[tg.id];var d=Math.hypot(lpz[0]-R.x,lpz[1]-R.y);if(d<260)return;
+  var rs=scr(R.x,R.y,R.z+30),ts=scr(lpz[0],lpz[1],0),a=Math.atan2(ts[1]-rs[1],ts[0]-rs[0]),rad=(54+(REDUCE?0:Math.sin(t*5)*5))*Z;ctx.save();ctx.translate(rs[0]+Math.cos(a)*rad,rs[1]+Math.sin(a)*rad);ctx.rotate(a);ctx.beginPath();ctx.moveTo(12*Z,0);ctx.lineTo(-7*Z,-9*Z);ctx.lineTo(-3*Z,0);ctx.lineTo(-7*Z,9*Z);ctx.closePath();ctx.fillStyle=tg.bonus?"#2F6B45":"#B23A48";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#FFF6E6";ctx.stroke();ctx.restore();}
+/* ================= UI ================= */
+var factOpen=false,factId=null,factTimer=null,toastTimer=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function toast(a,b){var el=$("toast");el.innerHTML=(b?"<small>"+esc(b)+"</small>":"")+esc(a);el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show");},2300);}
+function nFound(){return Object.keys(ST.found).length;}
+function showFact(d){var A=areaOf(d.area),k;
+  if(d.kind==="landmark")k=A.bonus?"Bonus landmark discovered":"Landmark discovered · stop "+A.n+" of 7";
+  else if(d.kind==="find")k="Collectible found · "+nFound()+"/"+NFINDS;
+  else if(d.kind==="food")k="Snack tip · collectible "+nFound()+"/"+NFINDS;
+  else if(d.kind==="tip")k="Walk tip · approximate";else k="Welcome to the trail";
+  $("factK").textContent=k;$("factT").textContent=d.title;$("factP").textContent=d.text;
+  $("factN").textContent=d.kind==="tip"?(d.est?"Approximate: a rough estimate from map distance.":"Approximate: totaled from The Freedom Trail Foundation’s per-site distances."):(d.kind==="food"?"Check each place’s own site before you go.":"");
+  $("factS").innerHTML="Source: "+d.src.map(function(s){return '<a href="'+s[1]+'" target="_blank" rel="noopener">'+esc(s[0])+" ↗</a>";}).join(" · ");
+  var el=$("fact");el.classList.remove("show");void el.offsetWidth;el.classList.add("show");factOpen=true;factId=d.id;clearTimeout(factTimer);factTimer=setTimeout(hideFact,16000);}
+function hideFact(){$("fact").classList.remove("show");factOpen=false;}
+$("factX").addEventListener("click",hideFact);
+function hud(kind){var nf=nFound();$("nFinds").textContent=nf+"/"+NFINDS;var dots="";AREAS.forEach(function(A,i){if(i===7)dots+='<span class="sep"></span>';dots+='<span class="dot'+(A.bonus?" b":"")+(ST.disc[A.id]?" on":"")+'"></span>';});$("dots").innerHTML=dots;
+  var m=MAIN.filter(function(a){return ST.disc[a.id];}).length,b=AREAS.filter(function(a){return a.bonus&&ST.disc[a.id];}).length;$("nMarks").textContent=m+" of 7 landmarks, "+b+" of 3 bonus";$("cMarks").title=m+"/7 landmarks · "+b+"/3 bonus";
+  var el=kind==="landmark"?$("cMarks"):(kind==="find"||kind==="food"?$("cFinds"):null);if(el&&!REDUCE){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");}}
+function toggleSound(){SOUND=!SOUND;if(SOUND&&!audioInit())SOUND=false;var b=$("soundBtn");b.textContent=SOUND?"🔊":"🔇";b.setAttribute("aria-pressed",SOUND?"true":"false");b.setAttribute("aria-label",SOUND?"Sound is on. Turn sound off":"Sound is off. Turn sound on");if(SOUND)sfx("beep");}
+$("soundBtn").addEventListener("click",toggleSound);
+function openJournal(){paused=true;KEYS={};hoverHeld=false;var body="";var groups=AREAS;
+  groups.forEach(function(A){var items=DISC.filter(function(d){return d.area===A.id;});body+='<section class="jr-area"><h2>'+(A.bonus?"★ Bonus · ":A.n+" · ")+esc(A.name)+(ST.disc[A.id]?" ✓":"")+'</h2><ul>';
+    items.forEach(function(d){var tag={landmark:"Landmark",find:"Collectible",food:"Snack tip",tip:"Walk tip (approx.)",info:"Start"}[d.kind];var got=d.kind==="find"||d.kind==="food"?ST.found[d.id]:ST.disc[d.id];
+      if(got)body+='<li><span class="tag">'+tag+'</span><b>'+esc(d.title)+'.</b> '+esc(d.text)+' <a href="'+d.src[0][1]+'" target="_blank" rel="noopener">Source ↗</a></li>';else body+='<li class="lock">'+tag+": not found yet</li>";});body+="</ul></section>";});
+  $("jBody").innerHTML=body;var m=MAIN.filter(function(a){return ST.disc[a.id];}).length;$("jSummary").textContent=m+"/7 landmarks · "+nFound()+"/"+NFINDS+" collectibles · "+AREAS.filter(function(a){return a.bonus&&ST.disc[a.id];}).length+"/3 bonus areas";
+  $("journal").hidden=false;$("jClose").focus();}
+function closeJournal(){if($("journal").hidden)return;$("journal").hidden=true;paused=false;cv.focus&&cv.focus();}
+$("journalBtn").addEventListener("click",openJournal);$("jClose").addEventListener("click",closeJournal);
+$("helpBtn").addEventListener("click",function(){paused=true;$("playBtn").textContent="Back to playing ▶";$("freshBtn").hidden=true;$("intro").hidden=false;$("playBtn").focus();});
+$("jRestart").addEventListener("click",function(){if(!window.confirm("Restart? This clears your collectibles and discoveries."))return;restart();});
+function restart(){ST={found:{},disc:{},lantern:false,done:false,full:false};save();R.x=START.x;R.y=START.y;R.z=0;R.vx=R.vy=R.vz=0;curArea=null;GASLAMPS.forEach(function(l){l.lit=false;});hud();hideFact();$("journal").hidden=true;$("finish").hidden=true;paused=false;var c=scr(0,0,0);camX=isoX(R.x,R.y);camY=isoY(R.x,R.y,0)-30;toast("Fresh start!","Follow the red line");}
+function showFinish(){paused=true;KEYS={};hoverHeld=false;var nf=nFound(),b=AREAS.filter(function(a){return a.bonus&&ST.disc[a.id];}).length;
+  $("fText").textContent="Bruin bumped all seven Freedom Trail landmarks, from Boston Common to Old North Church! You've found "+nf+" of "+NFINDS+" collectibles and "+b+" of 3 bonus areas. Keep exploring to find the rest.";
+  $("finish").hidden=false;confetti(180);sfx("fanfare");$("fKeep").focus();}
+function closeFinish(){if($("finish").hidden)return;$("finish").hidden=true;paused=false;}
+$("fKeep").addEventListener("click",closeFinish);$("fJournal").addEventListener("click",function(){$("finish").hidden=true;openJournal();});
+$("srcList").innerHTML=SOURCES.map(function(s){return '<li><a href="'+s[1]+'" target="_blank" rel="noopener">'+esc(s[0])+"</a></li>";}).join("");
+function startPlay(){$("intro").hidden=true;paused=false;if(!playing){playing=true;toast("Boston Common","Stop 1 of 7 · follow the red line");}}
+$("playBtn").addEventListener("click",startPlay);
+$("freshBtn").addEventListener("click",function(){restart();startPlay();});
+if(Object.keys(ST.disc).length){$("playBtn").textContent="Continue ("+nFound()+"/"+NFINDS+") ▶";$("freshBtn").hidden=false;}
+// little robot portraits
+function portrait(id,t){var c=$(id);if(!c||c.closest(".overlay").hidden)return;var g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.translate(c.width/2,c.height-30);
+  g.beginPath();g.ellipse(0,4,60,14,0,0,7);g.fillStyle="rgba(31,35,64,.14)";g.fill();var b=REDUCE?0:Math.sin(t*3)*6,hv=id==="finishBot"?1:0;g.translate(0,-b-(hv?20:0));
+  drawBruin(g,3.6,{face:1,blink:(t%3.4)<.12?.1:1,walk:0,hover:hv?1:(Math.sin(t*1.5)>.6?1:0),t:t,glow:true});}
+
+/* ================= loop ================= */
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);Z=clamp(Math.min(W/680,H/600),.62,1.15);}
+window.addEventListener("resize",resize);resize();
+camX=isoX(R.x,R.y);camY=isoY(R.x,R.y,0)-30;hud();
+var lastT=0,fpsAcc=0,fpsN=0;
+function frame(ts){var t=ts/1000,dt=Math.min(.05,lastT?t-lastT:.016);lastT=t;TIME=t;fpsAcc+=dt;fpsN++;if(fpsAcc>1){fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;}
+  update(dt,t);render(t);portrait("introBot",t);portrait("finishBot",t);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+window.__bruin={get:function(){return {x:R.x,y:R.y,z:R.z,vz:R.vz,on:R.on,fuel:R.fuel,hov:R.hov,sq:R.sq};},st:function(){return JSON.parse(JSON.stringify(ST));},
+ teleport:function(x,y,z){R.x=x;R.y=y;R.z=z||0;R.vx=R.vy=R.vz=0;R.on=!z;camX=isoX(x,y);camY=isoY(x,y,0)-30;},
+ obj:function(id){for(var i=0;i<OBJS.length;i++)if(OBJS[i].id===id){var o=OBJS[i];return {id:o.id,sx:o.sx,sy:o.sy,wig:o.wig,rt:o.rt,hh:o.hh,x:o.x,y:o.y,lit:o.lit,spin:o.spinV||0};}return null;},
+ collectibles:function(){return COLLECT.map(function(c){return {disc:c.disc,x:c.x,y:c.y,z:c.z,found:!!ST.found[c.disc]};});},
+ landmarks:function(){var r={};for(var k in LANDMARKS){var s=LANDMARKS[k].solids[0];r[k]=s.t==="b"?{x0:s.x0,y0:s.y0,x1:s.x1,y1:s.y1,h:s.h}:{x:s.x,y:s.y,r:s.r,h:s.h};}return r;},
+ signs:function(){return SIGNS.map(function(s){return {disc:s.disc,x:s.x,y:s.y};});},
+ hovered:function(){return hovered?(hovered===R?"bruin":hovered.id):null;},fps:function(){return fps;},sound:function(){return SOUND&&!!AC;},
+ factOpen:function(){return factOpen?factId:null;},robotScreen:function(){return scr(R.x,R.y,R.z+30);}};
 })();
 </script>
 </body>
