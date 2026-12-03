@@ -105,7 +105,7 @@ kbd{display:inline-block;min-width:1.6em;padding:0 .35em;border:2px solid var(--
   <div class="hud-right">
     <button class="hbtn" id="mapBtn" type="button" aria-label="Open the real OpenStreetMap map" title="Real map (M)">🗺️</button>
     <button class="hbtn" id="travelBtn" type="button" aria-label="Ride the T to another part of Greater Boston" title="Ride the T (T)">🚇</button>
-    <button class="hbtn" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound is off. Turn sound on" title="Sound (N)">🔇</button>
+    <button class="hbtn" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound and music are off. Turn them on" title="Sound and music (N)">🔇</button>
     <button class="hbtn" id="journalBtn" type="button" aria-label="Open the journal: facts, tips and sources" title="Journal (J)">📖</button>
     <button class="hbtn" id="helpBtn" type="button" aria-label="Controls and help" title="Help">?</button>
   </div>
@@ -134,13 +134,13 @@ kbd{display:inline-block;min-width:1.6em;padding:0 .35em;border:2px solid var(--
       <b>Play</b><span>Hover your mouse over or tap anything: trees, cows, ducks, lamps, buildings…</span>
       <b>Travel</b><span>Step onto a <b>SUBWAY</b> entrance or press <kbd>T</kbd> (🚇) to ride to another region</span>
       <b>Real map</b><span><kbd>M</kbd> (🗺️) opens an OpenStreetMap map of every real stop · tap a pin to warp Bruin there</span>
-      <b>More</b><span><kbd>J</kbd> journal and sources · <kbd>N</kbd> sound · <kbd>Esc</kbd> close cards</span>
+      <b>More</b><span><kbd>J</kbd> journal and sources · <kbd>N</kbd> sound and music · <kbd>Esc</kbd> close cards</span>
     </div>
     <div class="row" style="width:100%;max-width:420px">
       <button class="btn primary" id="playBtn" type="button">Let's play ▶</button>
       <button class="btn" id="freshBtn" type="button" hidden>Start over</button>
     </div>
-    <p class="fine">Sound starts off. Tap 🔇 to turn it on. Progress saves on this device. The game world is a playful, not-to-scale version of Boston; the 🗺️ map shows the real places.</p>
+    <p class="fine">Sound and music start off. Tap 🔇 to turn them on. Progress saves on this device. The game world is a playful, not-to-scale version of Boston; the 🗺️ map shows the real places.</p>
   </div>
 </div>
 
@@ -1223,7 +1223,18 @@ var SFX={
  whoosh:function(){noise(.7,1200,.12);},
  beep:function(){tone(880,.09,"square",.04,null,0,2400);tone(1175,.11,"square",.04,null,.11,2400);}
 };
-function sfx(n,v){if(SOUND&&SFX[n])SFX[n](v);}
+function sfx(n,v){if(SOUND&&SFX[n]){if(MUS.on&&n!=="puff"&&n!=="twinkle"&&n!=="rustle")duckMusic();SFX[n](v);}}
+/* ================= music (original WebAudio loop) ================= */
+var MUS={g:null,on:false,t0:0,i:0,tid:0},MUSVOL=.28,MBPM=120,MSTEP=60/MBPM/2,MLEN=64;
+function nz(m){return 440*Math.pow(2,(m-69)/12);}
+var MB=[36,36,43,48,43,43,38,43,45,45,40,45,41,41,36,41,36,40,41,43,45,43,41,40,41,41,45,48,43,50,43,0,36,36,43,48,43,43,38,43,45,45,40,45,41,41,36,41,36,40,41,43,45,48,52,48,41,45,48,52,43,38,43,31];
+var MM=[76,79,76,72,74,71,72,74,76,79,81,79,77,76,74,0,72,76,79,84,83,79,81,77,76,72,74,76,79,77,76,74,76,0,79,76,74,0,77,74,72,76,79,84,83,81,79,0,84,79,76,79,81,77,74,77,76,72,79,76,74,71,72,74];
+var MA=[60,64,67,64,62,67,71,67,64,69,72,69,65,69,72,69,60,64,67,72,64,69,72,69,65,69,72,76,67,71,74,79,60,64,67,64,62,67,71,67,64,69,72,69,65,69,72,69,60,67,72,76,69,72,77,81,65,69,72,76,67,62,67,59];
+function mNote(f,d,typ,vol,t,lp){if(!f||vol<=0)return;var o=AC.createOscillator(),g=AC.createGain();o.type=typ;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);if(lp){var fl=AC.createBiquadFilter();fl.type="lowpass";fl.frequency.value=lp;o.connect(fl);fl.connect(g);}else o.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+d+.04);}
+function duckMusic(){if(!MUS.g||!MUS.on||!AC)return;var t=AC.currentTime,v=MUSVOL;MUS.g.gain.cancelScheduledValues(t);MUS.g.gain.setValueAtTime(Math.min(MUS.g.gain.value,v),t);MUS.g.gain.linearRampToValueAtTime(v*.38,t+.04);MUS.g.gain.linearRampToValueAtTime(v,t+.5);}
+function musicTick(){MUS.tid=0;if(!MUS.on||!SOUND||!AC)return;var now=AC.currentTime,ahead=1;if(MUS.t0<now-.05)MUS.t0=now;while(MUS.t0<now+ahead){var i=MUS.i%MLEN,t=MUS.t0,dur=MSTEP*.88,b=MB[i],m=MM[i],a=MA[i];if(b)mNote(nz(b),dur*.95,"triangle",.07,t,700);if(m)mNote(nz(m),MM[(i+1)%MLEN]?dur:MSTEP*1.35,"square",.045,t,2200);if(a)mNote(nz(a),dur,"sine",.028,t);if(i%2)mNote(nz(96),.04,"sine",.012,t);MUS.i++;MUS.t0+=i%2?MSTEP*1.1:MSTEP*.9;}MUS.tid=setTimeout(musicTick,120);}
+function musicStart(){if(!SOUND||!audioInit())return;if(!MUS.g){MUS.g=AC.createGain();MUS.g.gain.value=0;MUS.g.connect(MASTER);}if(MUS.on)return;MUS.on=true;MUS.i=0;MUS.t0=AC.currentTime+.08;var t=AC.currentTime;MUS.g.gain.cancelScheduledValues(t);MUS.g.gain.setValueAtTime(0,t);MUS.g.gain.linearRampToValueAtTime(MUSVOL,t+.28);musicTick();}
+function musicStop(){MUS.on=false;if(MUS.tid){clearTimeout(MUS.tid);MUS.tid=0;}if(MUS.g&&AC){var t=AC.currentTime;MUS.g.gain.cancelScheduledValues(t);MUS.g.gain.setValueAtTime(0,t);}}
 /* ================= interactions ================= */
 function areaOf(id){for(var i=0;i<AREAS.length;i++)if(AREAS[i].id===id)return AREAS[i];return null;}
 function react(o,strong){
@@ -1504,7 +1515,7 @@ $("factX").addEventListener("click",hideFact);
 function hud(kind){var nf=nFound();$("nFinds").textContent=nf+"/"+NFINDS;var dots="";AREAS.forEach(function(A,i){if(A.region)return;if(i===7)dots+='<span class="sep"></span>';dots+='<span class="dot'+(A.bonus?" b":"")+(ST.disc[A.id]?" on":"")+'"></span>';});$("dots").innerHTML=dots;
   var m=MAIN.filter(function(a){return ST.disc[a.id];}).length,b=AREAS.filter(function(a){return a.bonus&&ST.disc[a.id];}).length;$("nMarks").textContent=m+" of 7 landmarks, "+b+" of 3 bonus";$("cMarks").title=m+"/7 landmarks · "+b+"/3 bonus";var rg=REGIONS.filter(function(a){return ST.disc[a.id];}).length;$("nRegions").textContent=rg+"/"+REGIONS.length;
   var el=kind==="landmark"?(curArea&&curArea.region?$("cRegions"):$("cMarks")):(kind==="find"||kind==="food"?$("cFinds"):null);if(el&&!REDUCE){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");}}
-function toggleSound(){SOUND=!SOUND;if(SOUND&&!audioInit())SOUND=false;var b=$("soundBtn");b.textContent=SOUND?"🔊":"🔇";b.setAttribute("aria-pressed",SOUND?"true":"false");b.setAttribute("aria-label",SOUND?"Sound is on. Turn sound off":"Sound is off. Turn sound on");if(SOUND)sfx("beep");}
+function toggleSound(){SOUND=!SOUND;if(SOUND&&!audioInit())SOUND=false;var b=$("soundBtn");b.textContent=SOUND?"🔊":"🔇";b.setAttribute("aria-pressed",SOUND?"true":"false");b.setAttribute("aria-label",SOUND?"Sound and music are on. Turn them off":"Sound and music are off. Turn them on");b.title=SOUND?"Sound and music on (N)":"Sound and music (N)";if(SOUND){musicStart();sfx("beep");}else musicStop();}
 $("soundBtn").addEventListener("click",toggleSound);
 function openJournal(){paused=true;KEYS={};hoverHeld=false;var body="";var groups=AREAS;
   var lz=null;groups.forEach(function(A){var items=DISC.filter(function(d){return d.area===A.id;});if(A.zone!==lz){lz=A.zone;body+='<h2 class="jzone">'+esc(ZMAP[lz].name)+'</h2>';}body+='<section class="jr-area"><h2>'+(A.bonus?"★ Bonus · ":(A.region?(A.uni?"🎓 ":"◆ "):A.n+" · "))+esc(A.name)+(ST.disc[A.id]?" ✓":"")+'</h2><ul>';
@@ -1547,7 +1558,7 @@ window.__bruin={get:function(){return {x:R.x,y:R.y,z:R.z,vz:R.vz,on:R.on,fuel:R.
  collectibles:function(){return COLLECT.map(function(c){return {disc:c.disc,x:c.x,y:c.y,z:c.z,found:!!ST.found[c.disc]};});},
  landmarks:function(){var r={};for(var k in LANDMARKS){var s=LANDMARKS[k].solids[0];r[k]=s.t==="b"?{x0:s.x0,y0:s.y0,x1:s.x1,y1:s.y1,h:s.h}:{x:s.x,y:s.y,r:s.r,h:s.h};}return r;},
  signs:function(){return SIGNS.map(function(s){return {disc:s.disc,x:s.x,y:s.y};});},
- hovered:function(){return hovered?(hovered===R?"bruin":hovered.id):null;},fps:function(){return fps;},sound:function(){return SOUND&&!!AC;},
+ hovered:function(){return hovered?(hovered===R?"bruin":hovered.id):null;},fps:function(){return fps;},sound:function(){return SOUND&&!!AC;},music:function(){return !!(MUS.on&&SOUND&&AC);},audio:function(){return {sound:!!SOUND,music:!!(MUS.on&&SOUND&&AC),step:MUS.i,gain:MUS.g?MUS.g.gain.value:0,ac:AC?AC.state:null};},
  factOpen:function(){return factOpen?factId:null;},zone:function(){return ZONE;},travel:function(z,a){travelTo(z,a);},openMap:function(){openMap();},closeMap:function(){closeMap();},
  map:function(){return {open:mapOpen,leaf:leafState,markers:MARKS.length,tilesOK:tileOK,tilesBad:tileBad,msg:$("mapMsg").hidden?null:$("mapMsg").textContent,list:!$("mapList").hidden};},
  portals:function(){return PORTALS.map(function(p){return {x:p.x,y:p.y,label:p.label};});},
